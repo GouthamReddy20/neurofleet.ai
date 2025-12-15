@@ -7,6 +7,7 @@ import { Ticket, XCircle } from 'lucide-react';
 import { Badge } from "@/components/ui/badge";
 import { Button } from '@/components/ui/button';
 import { useToast } from '@/hooks/use-toast';
+import { addAlert } from '@/lib/alert-manager';
 
 interface BookedTicket {
     id: string;
@@ -61,10 +62,13 @@ export default function MyTicketsPage() {
     }, []);
 
     const handleCancelTicket = (ticketId: string) => {
+        let cancelledTicket: BookedTicket | undefined;
+
         // Update the state
         const updatedTickets = bookedTickets.map(ticket => {
             if (ticket.id === ticketId) {
-                return { ...ticket, status: 'Cancelled' as const };
+                cancelledTicket = { ...ticket, status: 'Cancelled' as const };
+                return cancelledTicket;
             }
             return ticket;
         });
@@ -80,6 +84,14 @@ export default function MyTicketsPage() {
                 return ticket;
             });
             localStorage.setItem('fleetwise-tickets', JSON.stringify(updatedStoredTickets));
+
+            if (cancelledTicket) {
+                addAlert({
+                    type: 'ticket_cancelled',
+                    message: `Your ticket for ${cancelledTicket.routeName} on ${cancelledTicket.busName} has been cancelled.`,
+                });
+            }
+
             toast({
                 title: 'Ticket Cancelled',
                 description: 'Your booking has been successfully cancelled.',

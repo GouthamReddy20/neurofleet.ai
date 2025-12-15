@@ -15,6 +15,7 @@ import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert';
 import Link from 'next/link';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { routes } from '@/lib/data';
+import { addAlert } from '@/lib/alert-manager';
 
 interface BookingDetails {
   busId: string;
@@ -98,9 +99,10 @@ export default function PaymentPage() {
       setLoading(false);
       setPaymentSuccess(true);
       
+      const routeName = getRouteName(details.routeId);
       const newTicket = {
         id: `tkt-${Date.now()}`,
-        routeName: getRouteName(details.routeId),
+        routeName: routeName,
         busName: details.busName,
         seats: details.seats,
         date: new Date().toISOString().split('T')[0], // a T-less ISO string for the date
@@ -112,6 +114,12 @@ export default function PaymentPage() {
         const existingTickets = JSON.parse(localStorage.getItem('fleetwise-tickets') || '[]');
         existingTickets.push(newTicket);
         localStorage.setItem('fleetwise-tickets', JSON.stringify(existingTickets));
+
+        addAlert({
+          type: 'ticket_booked',
+          message: `Ticket booked for ${details.seats.length} seat(s) on ${details.busName} (${routeName}).`,
+        });
+
       } catch (e) {
           console.error("Could not save ticket to localStorage", e);
       }
