@@ -113,7 +113,7 @@ export function AddBusDialog({ isOpen, setIsOpen, onAddBus, routes, drivers }: A
                     <FormControl>
                       <SelectTrigger>
                         <SelectValue placeholder="Select a driver" />
-                      </Trigger>
+                      </SelectTrigger>
                     </FormControl>
                     <SelectContent>
                       {drivers.map(driver => (
