@@ -8,7 +8,6 @@ import {
   SidebarMenu,
   SidebarMenuItem,
   SidebarMenuButton,
-  SidebarInset,
   SidebarTrigger,
   SidebarGroup
 } from '@/components/ui/sidebar';
@@ -61,16 +60,16 @@ export default function AdminLayout({
           </SidebarMenu>
         </SidebarContent>
       </Sidebar>
-      <SidebarInset>
+      <div className="flex flex-1 flex-col">
         <header className="flex h-14 items-center gap-4 border-b bg-card px-6">
             <SidebarTrigger />
             <h1 className="flex-1 text-lg font-semibold tracking-tight font-headline">Admin Dashboard</h1>
             <UserNav />
         </header>
-        <main className="flex-1 p-4 md:p-6 lg:p-8">
+        <main className="flex-1 overflow-y-auto p-4 md:p-6 lg:p-8">
             {children}
         </main>
-      </SidebarInset>
+      </div>
     </SidebarProvider>
   )
 }
