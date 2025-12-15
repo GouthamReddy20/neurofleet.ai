@@ -1,10 +1,11 @@
 'use client';
 
-import { useState, useEffect, useMemo } from 'react';
+import { useState, useEffect, useMemo, useCallback } from 'react';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card"
-import { BarChart, Bar, XAxis, YAxis, Tooltip, ResponsiveContainer, PieChart, Pie, Cell, Legend } from "recharts";
+import { PieChart, Pie, Cell, Legend, Tooltip, ResponsiveContainer } from "recharts";
 import type { User } from '@/lib/types';
 import { IndianRupee, Ticket, Users } from 'lucide-react';
+import { users as initialUsers } from '@/lib/data';
 
 const USERS_STORAGE_KEY = 'fleetwise-users';
 
@@ -20,10 +21,10 @@ export default function ReportsPage() {
     const [allUsers, setAllUsers] = useState<User[]>([]);
     const [allTickets, setAllTickets] = useState<BookedTicket[]>([]);
 
-    useEffect(() => {
+    const loadData = useCallback(() => {
         // Fetch all users
         const storedUsers = localStorage.getItem(USERS_STORAGE_KEY);
-        const users = storedUsers ? JSON.parse(storedUsers) : [];
+        const users = storedUsers ? JSON.parse(storedUsers) : initialUsers;
         setAllUsers(users);
 
         // Fetch and aggregate tickets from all users
@@ -43,13 +44,23 @@ export default function ReportsPage() {
         setAllTickets(aggregatedTickets);
     }, []);
 
-    const ridershipByRoute = useMemo(() => {
-        const counts: { [key: string]: number } = {};
-        allTickets.forEach(ticket => {
-            counts[ticket.routeName] = (counts[ticket.routeName] || 0) + 1;
-        });
-        return Object.entries(counts).map(([name, tickets]) => ({ name, tickets }));
-    }, [allTickets]);
+    useEffect(() => {
+        loadData();
+        
+        // Listen for storage changes from other tabs to keep data in sync
+        const handleStorageChange = (event: StorageEvent) => {
+            if (event.key?.startsWith('fleetwise-tickets-') || event.key === USERS_STORAGE_KEY) {
+                loadData();
+            }
+        };
+
+        window.addEventListener('storage', handleStorageChange);
+
+        return () => {
+            window.removeEventListener('storage', handleStorageChange);
+        };
+    }, [loadData]);
+
 
     const userRoles = useMemo(() => {
         const counts: { [key: string]: number } = {};
@@ -90,30 +101,8 @@ export default function ReportsPage() {
                 ))}
             </div>
 
-            <div className="grid grid-cols-1 gap-6 lg:grid-cols-5">
-                <Card className="lg:col-span-3">
-                    <CardHeader>
-                        <CardTitle className="font-headline">Ridership by Route</CardTitle>
-                        <CardDescription>Total tickets sold per route.</CardDescription>
-                    </CardHeader>
-                    <CardContent>
-                        <ResponsiveContainer width="100%" height={300}>
-                            {ridershipByRoute.length > 0 ? (
-                                <BarChart data={ridershipByRoute} margin={{ top: 5, right: 20, left: -10, bottom: 5 }}>
-                                    <XAxis dataKey="name" stroke="#888888" fontSize={12} tickLine={false} axisLine={false} />
-                                    <YAxis stroke="#888888" fontSize={12} tickLine={false} axisLine={false} allowDecimals={false} />
-                                    <Tooltip cursor={{fill: 'hsl(var(--secondary))'}} contentStyle={{backgroundColor: 'hsl(var(--background))', border: '1px solid hsl(var(--border))'}}/>
-                                    <Bar dataKey="tickets" fill="hsl(var(--primary))" radius={[4, 4, 0, 0]} />
-                                </BarChart>
-                            ) : (
-                                <div className="flex items-center justify-center h-full text-muted-foreground">
-                                    No ticket data available.
-                                </div>
-                            )}
-                        </ResponsiveContainer>
-                    </CardContent>
-                </Card>
-                <Card className="lg:col-span-2">
+            <div className="grid grid-cols-1 gap-6">
+                <Card>
                     <CardHeader>
                         <CardTitle className="font-headline">User Distribution</CardTitle>
                         <CardDescription>Breakdown of user roles.</CardDescription>

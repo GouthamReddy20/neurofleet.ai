@@ -14,13 +14,21 @@ import {
 import { useAuth } from '@/lib/auth';
 import { getInitials } from '@/lib/utils';
 import { CreditCard, LogOut, User as UserIcon } from 'lucide-react';
+import Link from 'next/link';
+import { useRouter } from 'next/navigation';
+
 
 export function UserNav() {
   const { user, logout } = useAuth();
+  const router = useRouter();
 
   if (!user) {
     return null;
   }
+
+  const profilePath = user.role === 'admin' ? '/admin/profile' : '/dashboard/profile';
+  const billingPath = user.role === 'admin' ? '/admin/billing' : '/dashboard/billing';
+
 
   return (
     <DropdownMenu>
@@ -43,13 +51,17 @@ export function UserNav() {
         </DropdownMenuLabel>
         <DropdownMenuSeparator />
         <DropdownMenuGroup>
-          <DropdownMenuItem>
-            <UserIcon className="mr-2 h-4 w-4" />
-            <span>Profile</span>
+          <DropdownMenuItem asChild>
+            <Link href={profilePath}>
+              <UserIcon className="mr-2 h-4 w-4" />
+              <span>Profile</span>
+            </Link>
           </DropdownMenuItem>
-          <DropdownMenuItem>
-            <CreditCard className="mr-2 h-4 w-4" />
-            <span>Billing</span>
+          <DropdownMenuItem asChild>
+             <Link href={billingPath}>
+              <CreditCard className="mr-2 h-4 w-4" />
+              <span>Billing</span>
+            </Link>
           </DropdownMenuItem>
         </DropdownMenuGroup>
         <DropdownMenuSeparator />
