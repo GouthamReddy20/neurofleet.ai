@@ -3,8 +3,10 @@
 import { useState, useEffect } from 'react';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
-import { Ticket } from 'lucide-react';
+import { Ticket, XCircle } from 'lucide-react';
 import { Badge } from "@/components/ui/badge";
+import { Button } from '@/components/ui/button';
+import { useToast } from '@/hooks/use-toast';
 
 interface BookedTicket {
     id: string;
@@ -13,7 +15,7 @@ interface BookedTicket {
     seats: string[];
     date: string;
     amount: number;
-    status: 'Confirmed' | 'Used';
+    status: 'Confirmed' | 'Used' | 'Cancelled';
 }
 
 const initialBookedTickets: BookedTicket[] = [
@@ -37,9 +39,9 @@ const initialBookedTickets: BookedTicket[] = [
     }
 ]
 
-
 export default function MyTicketsPage() {
     const [bookedTickets, setBookedTickets] = useState<BookedTicket[]>([]);
+    const { toast } = useToast();
 
     useEffect(() => {
         // This effect runs only on the client side
@@ -57,6 +59,41 @@ export default function MyTicketsPage() {
         allTickets.sort((a, b) => new Date(b.date).getTime() - new Date(a.date).getTime());
         setBookedTickets(allTickets);
     }, []);
+
+    const handleCancelTicket = (ticketId: string) => {
+        // Update the state
+        const updatedTickets = bookedTickets.map(ticket => {
+            if (ticket.id === ticketId) {
+                return { ...ticket, status: 'Cancelled' as const };
+            }
+            return ticket;
+        });
+        setBookedTickets(updatedTickets);
+
+        // Update localStorage
+        try {
+            const storedTickets = JSON.parse(localStorage.getItem('fleetwise-tickets') || '[]');
+            const updatedStoredTickets = storedTickets.map((ticket: BookedTicket) => {
+                 if (ticket.id === ticketId) {
+                    return { ...ticket, status: 'Cancelled' as const };
+                }
+                return ticket;
+            });
+            localStorage.setItem('fleetwise-tickets', JSON.stringify(updatedStoredTickets));
+            toast({
+                title: 'Ticket Cancelled',
+                description: 'Your booking has been successfully cancelled.',
+            });
+        } catch (e) {
+            console.error("Could not update ticket in localStorage", e);
+            toast({
+                variant: 'destructive',
+                title: 'Error',
+                description: 'Could not cancel the ticket. Please try again.',
+            });
+        }
+    };
+
 
     return (
         <div className="space-y-6 p-4 md:p-6 lg:p-8">
@@ -81,7 +118,8 @@ export default function MyTicketsPage() {
                                 <TableHead>Seats</TableHead>
                                 <TableHead>Date</TableHead>
                                 <TableHead>Amount</TableHead>
-                                <TableHead className="text-right">Status</TableHead>
+                                <TableHead>Status</TableHead>
+                                <TableHead className="text-right">Actions</TableHead>
                             </TableRow>
                         </TableHeader>
                         <TableBody>
@@ -93,16 +131,32 @@ export default function MyTicketsPage() {
                                         <TableCell>{ticket.seats.join(', ')}</TableCell>
                                         <TableCell>{new Date(ticket.date).toLocaleDateString()}</TableCell>
                                         <TableCell>₹{ticket.amount.toFixed(2)}</TableCell>
-                                        <TableCell className="text-right">
-                                            <Badge variant={ticket.status === 'Confirmed' ? 'default' : 'secondary'}>
+                                        <TableCell>
+                                            <Badge variant={
+                                                ticket.status === 'Confirmed' ? 'default' :
+                                                ticket.status === 'Cancelled' ? 'destructive' : 'secondary'
+                                            }>
                                                 {ticket.status}
                                             </Badge>
+                                        </TableCell>
+                                        <TableCell className="text-right">
+                                            {ticket.status === 'Confirmed' && (
+                                                <Button 
+                                                    variant="ghost" 
+                                                    size="sm"
+                                                    onClick={() => handleCancelTicket(ticket.id)}
+                                                    className="text-destructive hover:text-destructive"
+                                                >
+                                                    <XCircle className="mr-2 h-4 w-4" />
+                                                    Cancel
+                                                </Button>
+                                            )}
                                         </TableCell>
                                     </TableRow>
                                 ))
                             ) : (
                                 <TableRow>
-                                    <TableCell colSpan={6} className="h-24 text-center">
+                                    <TableCell colSpan={7} className="h-24 text-center">
                                         No tickets booked yet.
                                     </TableCell>
                                 </TableRow>
