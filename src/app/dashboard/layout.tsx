@@ -88,18 +88,14 @@ export default function DashboardLayout({
           </SidebarMenu>
         </SidebarContent>
       </Sidebar>
-      <div className="flex flex-col flex-1">
+      <div className="flex flex-1 flex-col">
         <header className="flex h-14 items-center gap-4 border-b bg-card px-6">
             <SidebarTrigger />
-            <div className="flex-1">
-                <h1 className="text-lg font-semibold tracking-tight font-headline">Passenger Dashboard</h1>
-            </div>
-             <div className="flex items-center gap-4">
-                <UserNav />
-            </div>
+            <h1 className="flex-1 text-lg font-semibold tracking-tight font-headline">Passenger Dashboard</h1>
+            <UserNav />
         </header>
         <main className="flex-1 overflow-y-auto">
-          {children}
+            {children}
         </main>
       </div>
     </SidebarProvider>
