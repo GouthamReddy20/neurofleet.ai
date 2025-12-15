@@ -2,8 +2,9 @@
 
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
-import { MapIcon, Star, Bus, Clock, Wifi } from "lucide-react";
+import { MapIcon, Star, Bus, Wifi } from "lucide-react";
 import { routes, buses } from "@/lib/data";
+import { Button } from "@/components/ui/button";
 
 export default function DashboardPage() {
     const apiKey = process.env.NEXT_PUBLIC_GOOGLE_MAPS_API_KEY;
@@ -35,7 +36,6 @@ export default function DashboardPage() {
     }
 
     // This part will only be rendered if a valid API key is present.
-    // For now, the above message will be shown.
     // In a real scenario with a key, you would render the <BusMap /> component here.
     return (
       <main className="flex-1 p-4 md:p-6 lg:p-8 grid gap-6 grid-cols-1 lg:grid-cols-3">
