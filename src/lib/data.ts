@@ -1,11 +1,11 @@
 import { User, Bus, Stop, Route, Seat } from './types';
 
 export const users: User[] = [
-  { id: '1', name: 'Admin User', email: 'admin@gmail.com', role: 'admin', avatarUrl: 'https://picsum.photos/seed/1/200' },
+  { id: '1', name: 'Admin User', email: 'admin@gmail.com', role: 'admin', password: 'admin', avatarUrl: 'https://picsum.photos/seed/1/200' },
   { id: '2', name: 'Passenger User', email: 'passenger@fleetwise.ai', password: 'passengerpassword', role: 'passenger', avatarUrl: 'https://picsum.photos/seed/2/200' },
-  { id: '3', name: 'John Davis', email: 'john@example.com', role: 'driver', avatarUrl: 'https://picsum.photos/seed/3/200' },
+  { id: '3', name: 'John Davis', email: 'john@example.com', password: 'driverpassword', role: 'driver', avatarUrl: 'https://picsum.photos/seed/3/200' },
   { id: '4', name: 'Alice Johnson', email: 'alice@example.com', password: 'password123', role: 'passenger', avatarUrl: 'https://picsum.photos/seed/4/200' },
-  { id: '5', name: 'Michael Smith', email: 'michael@example.com', role: 'driver', avatarUrl: 'https://picsum.photos/seed/5/200' },
+  { id: '5', name: 'Michael Smith', email: 'michael@example.com', password: 'driverpassword', role: 'driver', avatarUrl: 'https://picsum.photos/seed/5/200' },
 ];
 
 export const stops: Stop[] = [

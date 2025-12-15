@@ -1,8 +1,11 @@
+
 'use client';
 
+import { useState, useEffect } from 'react';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card"
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
-import { users } from "@/lib/data";
+import { users as initialUsers } from "@/lib/data";
+import type { User } from '@/lib/types';
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { getInitials } from "@/lib/utils";
 import { Badge } from "@/components/ui/badge";
@@ -16,7 +19,42 @@ import {
 import { Button } from "@/components/ui/button";
 import { MoreHorizontal } from "lucide-react";
 
+const USERS_STORAGE_KEY = 'fleetwise-users';
+
 export default function UsersPage() {
+    const [users, setUsers] = useState<User[]>([]);
+
+    useEffect(() => {
+        const loadUsers = () => {
+            try {
+                const storedUsers = localStorage.getItem(USERS_STORAGE_KEY);
+                if (storedUsers) {
+                    setUsers(JSON.parse(storedUsers));
+                } else {
+                    localStorage.setItem(USERS_STORAGE_KEY, JSON.stringify(initialUsers));
+                    setUsers(initialUsers);
+                }
+            } catch (e) {
+                console.error("Failed to access localStorage", e);
+                setUsers(initialUsers);
+            }
+        };
+
+        loadUsers();
+
+        const handleStorageChange = (event: StorageEvent) => {
+            if (event.key === USERS_STORAGE_KEY) {
+                loadUsers();
+            }
+        };
+
+        window.addEventListener('storage', handleStorageChange);
+
+        return () => {
+            window.removeEventListener('storage', handleStorageChange);
+        };
+    }, []);
+
     return (
         <div className="space-y-6">
             <div>
