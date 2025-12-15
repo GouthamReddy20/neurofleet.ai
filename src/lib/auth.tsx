@@ -10,6 +10,7 @@ interface AuthContextType {
   user: User | null;
   login: (email: string) => boolean;
   logout: () => void;
+  updateUser: (newDetails: Partial<User>) => void;
   loading: boolean;
 }
 
@@ -28,7 +29,8 @@ export function AuthProvider({ children }: { children: ReactNode }) {
         const parsedUser = JSON.parse(storedUser);
         const userExists = users.find(u => u.id === parsedUser.id);
         if(userExists) {
-          setUser(userExists);
+          // Use the stored user data, as it might have been updated
+          setUser(parsedUser);
         } else {
            localStorage.removeItem('fleetwise-user');
         }
@@ -86,7 +88,21 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     router.push('/login');
   };
 
-  const value = { user, login, logout, loading };
+  const updateUser = (newDetails: Partial<User>) => {
+    if (!user) return;
+
+    const updatedUser = { ...user, ...newDetails };
+    setUser(updatedUser);
+    localStorage.setItem('fleetwise-user', JSON.stringify(updatedUser));
+
+    // Also update the in-memory 'database' for this session
+    const userIndex = users.findIndex(u => u.id === user.id);
+    if (userIndex !== -1) {
+      users[userIndex] = updatedUser;
+    }
+  };
+
+  const value = { user, login, logout, updateUser, loading };
 
   if(loading) {
     return <div className="w-full h-screen flex items-center justify-center">
