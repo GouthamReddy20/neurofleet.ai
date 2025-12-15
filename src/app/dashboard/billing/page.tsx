@@ -23,14 +23,16 @@ interface BookedTicket {
 
 export interface PaymentMethod {
     id: string;
-    cardType: 'Visa' | 'Mastercard';
-    last4: string;
-    expiry: string;
+    type: 'Card' | 'UPI';
+    cardType?: 'Visa' | 'Mastercard';
+    last4?: string;
+    expiry?: string;
+    upiId?: string;
     isPrimary: boolean;
 }
 
 const initialPaymentMethods: PaymentMethod[] = [
-    { id: 'pm-1', cardType: 'Visa', last4: '1234', expiry: '08/26', isPrimary: true },
+    { id: 'pm-1', type: 'Card', cardType: 'Visa', last4: '1234', expiry: '08/26', isPrimary: true },
 ];
 
 const initialBookedTickets: BookedTicket[] = [
@@ -56,6 +58,10 @@ const initialBookedTickets: BookedTicket[] = [
     }
 ]
 
+const UpiIcon = () => (
+    <svg xmlns="http://www.w3.org/2000/svg" width="32" height="32" viewBox="0 0 24 24" className="h-8 w-8 text-muted-foreground" data-ai-hint="upi logo"><path fill="currentColor" d="M14.53 10.47L12 7.94l-2.53 2.53l-1.06-1.06L12 5.81l3.59 3.59zM12 18.19l-3.59-3.59l-1.06 1.06L12 19.31l3.53-3.53l-1.06-1.06z"/></svg>
+)
+
 export default function BillingPage() {
     const [billingHistory, setBillingHistory] = useState<BookedTicket[]>([]);
     const [paymentMethods, setPaymentMethods] = useState<PaymentMethod[]>(initialPaymentMethods);
@@ -78,13 +84,11 @@ export default function BillingPage() {
         setBillingHistory(allTickets);
     }, []);
 
-    const handleAddMethod = (newMethod: Omit<PaymentMethod, 'id' | 'isPrimary' | 'cardType'>) => {
+    const handleAddMethod = (newMethod: Omit<PaymentMethod, 'id' | 'isPrimary'>) => {
         const newPaymentMethod: PaymentMethod = {
             id: `pm-${Date.now()}`,
-            cardType: 'Visa', // Mocking card type
-            last4: newMethod.last4,
-            expiry: newMethod.expiry,
-            isPrimary: paymentMethods.length === 0, // Make primary if it's the first card
+            ...newMethod,
+            isPrimary: paymentMethods.length === 0,
         };
         setPaymentMethods(prev => [...prev, newPaymentMethod]);
     };
@@ -114,7 +118,7 @@ export default function BillingPage() {
                     <CardHeader className="flex flex-row items-center justify-between">
                         <div>
                             <CardTitle>Payment Methods</CardTitle>
-                            <CardDescription>Your saved credit and debit cards.</CardDescription>
+                            <CardDescription>Your saved credit, debit cards and UPI IDs.</CardDescription>
                         </div>
                         <Button onClick={() => setIsAddMethodOpen(true)}>
                             <PlusCircle className="mr-2 h-4 w-4" />
@@ -125,13 +129,13 @@ export default function BillingPage() {
                         {paymentMethods.length > 0 ? paymentMethods.map(method => (
                             <div key={method.id} className="rounded-lg border bg-secondary p-4 flex items-center justify-between">
                                 <div className="flex items-center gap-4">
-                                    <CreditCard className="h-8 w-8 text-muted-foreground" />
+                                    {method.type === 'Card' ? <CreditCard className="h-8 w-8 text-muted-foreground" /> : <UpiIcon />}
                                     <div>
                                         <p className="font-semibold flex items-center gap-2">
-                                            {method.cardType} ending in {method.last4}
+                                            {method.type === 'Card' ? `${method.cardType} ending in ${method.last4}` : method.upiId}
                                             {method.isPrimary && <Badge variant="outline" className="border-green-500 text-green-600">Primary</Badge>}
                                         </p>
-                                        <p className="text-sm text-muted-foreground">Expires {method.expiry}</p>
+                                        {method.type === 'Card' && <p className="text-sm text-muted-foreground">Expires {method.expiry}</p>}
                                     </div>
                                 </div>
                                 {!method.isPrimary && (
