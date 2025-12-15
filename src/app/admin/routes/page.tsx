@@ -5,7 +5,7 @@ import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { MoreHorizontal, PlusCircle } from "lucide-react";
-import { routes as initialRoutes, stops } from "@/lib/data";
+import { routes, stops } from "@/lib/data";
 import type { Route, Stop } from "@/lib/types";
 import {
   DropdownMenu,
@@ -18,15 +18,20 @@ import { AddRouteDialog } from '@/components/admin/add-route-dialog';
 
 
 export default function RoutesPage() {
-  const [routes, setRoutes] = useState<Route[]>(initialRoutes);
   const [isDialogOpen, setIsDialogOpen] = useState(false);
+  // This is a dummy state to trigger re-renders.
+  const [, setForceUpdate] = useState(0);
 
   const handleAddRoute = (newRoute: Omit<Route, 'id'>) => {
     const routeWithId: Route = {
       ...newRoute,
       id: `route-${Math.floor(Math.random() * 1000)}`,
     };
-    setRoutes(prev => [...prev, routeWithId]);
+    // Directly mutate the imported routes array.
+    // This is generally not recommended in React, but for this demo app
+    // it's the simplest way to create a shared state without a proper backend or state manager.
+    routes.push(routeWithId);
+    setForceUpdate(n => n + 1); // Trigger a re-render
   };
 
   const getStopName = (stopId: string) => {

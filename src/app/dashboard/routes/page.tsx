@@ -5,12 +5,11 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/com
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { Button } from "@/components/ui/button";
 import { Star, MinusCircle } from "lucide-react";
-import { routes as initialRoutes, stops, buses, users } from "@/lib/data";
+import { routes as allRoutes, stops, buses, users } from "@/lib/data";
 import type { Route } from '@/lib/types';
 import { RouteDetailsDialog } from '@/components/dashboard/route-details-dialog';
 
 export default function PassengerRoutesPage() {
-    const [allRoutes, setAllRoutes] = useState<Route[]>(initialRoutes);
     const [favoriteRouteIds, setFavoriteRouteIds] = useState<string[]>(['route-1']);
     const [selectedRoute, setSelectedRoute] = useState<Route | null>(null);
 
