@@ -5,7 +5,8 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/com
 import { Ticket, XCircle, Route, AlertCircle, User, KeyRound } from "lucide-react";
 import { Badge } from '@/components/ui/badge';
 import { cn } from '@/lib/utils';
-import { addAlert } from '@/lib/alert-manager';
+import { getAlerts } from '@/lib/alert-manager';
+import { useAuth } from '@/lib/auth';
 
 export interface Alert {
     id: string;
@@ -36,19 +37,13 @@ const alertColors = {
 
 export default function PassengerAlertsPage() {
     const [alerts, setAlerts] = useState<Alert[]>([]);
+    const { user } = useAuth();
 
     useEffect(() => {
-        try {
-            const storedAlerts = localStorage.getItem('fleetwise-alerts');
-            if (storedAlerts) {
-                const parsedAlerts: Alert[] = JSON.parse(storedAlerts);
-                parsedAlerts.sort((a, b) => new Date(b.timestamp).getTime() - new Date(a.timestamp).getTime());
-                setAlerts(parsedAlerts);
-            }
-        } catch (error) {
-            console.error("Failed to parse alerts from localStorage", error);
+        if (user) {
+            setAlerts(getAlerts(user.id));
         }
-    }, []);
+    }, [user]);
 
     return (
         <main className="flex-1 p-4 md:p-6 lg:p-8">

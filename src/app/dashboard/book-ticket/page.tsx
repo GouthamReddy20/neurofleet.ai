@@ -8,6 +8,7 @@ import { Badge } from "@/components/ui/badge";
 import { Button } from '@/components/ui/button';
 import { useToast } from '@/hooks/use-toast';
 import { addAlert } from '@/lib/alert-manager';
+import { useAuth } from '@/lib/auth';
 
 interface BookedTicket {
     id: string;
@@ -46,11 +47,15 @@ const initialBookedTickets: BookedTicket[] = [
 export default function MyTicketsPage() {
     const [bookedTickets, setBookedTickets] = useState<BookedTicket[]>([]);
     const { toast } = useToast();
+    const { user } = useAuth();
 
     useEffect(() => {
-        // This effect runs only on the client side
-        const storedTickets = localStorage.getItem('fleetwise-tickets');
-        const allTickets = [...initialBookedTickets];
+        if (!user) return;
+        
+        const storageKey = `fleetwise-tickets-${user.id}`;
+        const storedTickets = localStorage.getItem(storageKey);
+        const allTickets = user.id === '2' ? [...initialBookedTickets] : [];
+
         if (storedTickets) {
             try {
                 const parsedTickets = JSON.parse(storedTickets);
@@ -59,15 +64,14 @@ export default function MyTicketsPage() {
                 console.error("Failed to parse tickets from localStorage", e);
             }
         }
-        // Sort tickets by date, newest first
         allTickets.sort((a, b) => new Date(b.date).getTime() - new Date(a.date).getTime());
         setBookedTickets(allTickets);
-    }, []);
+    }, [user]);
 
     const handleCancelTicket = (ticketId: string) => {
+        if (!user) return;
         let cancelledTicket: BookedTicket | undefined;
 
-        // Update the state
         const updatedTickets = bookedTickets.map(ticket => {
             if (ticket.id === ticketId) {
                 cancelledTicket = { ...ticket, status: 'Cancelled' as const };
@@ -77,19 +81,19 @@ export default function MyTicketsPage() {
         });
         setBookedTickets(updatedTickets);
 
-        // Update localStorage
         try {
-            const storedTickets = JSON.parse(localStorage.getItem('fleetwise-tickets') || '[]');
+            const storageKey = `fleetwise-tickets-${user.id}`;
+            const storedTickets = JSON.parse(localStorage.getItem(storageKey) || '[]');
             const updatedStoredTickets = storedTickets.map((ticket: BookedTicket) => {
                  if (ticket.id === ticketId) {
                     return { ...ticket, status: 'Cancelled' as const };
                 }
                 return ticket;
             });
-            localStorage.setItem('fleetwise-tickets', JSON.stringify(updatedStoredTickets));
+            localStorage.setItem(storageKey, JSON.stringify(updatedStoredTickets));
 
             if (cancelledTicket) {
-                addAlert({
+                addAlert(user.id, {
                     type: 'ticket_cancelled',
                     message: `Your ticket for ${cancelledTicket.routeName} on ${cancelledTicket.busName} has been cancelled.`,
                 });

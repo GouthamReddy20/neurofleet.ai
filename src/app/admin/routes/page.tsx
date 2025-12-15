@@ -16,11 +16,12 @@ import {
 } from "@/components/ui/dropdown-menu";
 import { AddRouteDialog } from '@/components/admin/add-route-dialog';
 import { addAlert } from '@/lib/alert-manager';
+import { useAuth } from '@/lib/auth';
 
 
 export default function RoutesPage() {
+  const { user } = useAuth();
   const [isDialogOpen, setIsDialogOpen] = useState(false);
-  // This is a dummy state to trigger re-renders.
   const [, setForceUpdate] = useState(0);
 
   const handleAddRoute = (newRoute: Omit<Route, 'id'>) => {
@@ -28,15 +29,16 @@ export default function RoutesPage() {
       ...newRoute,
       id: `route-${Math.floor(Math.random() * 1000)}`,
     };
-    // Directly mutate the imported routes array.
-    // This is generally not recommended in React, but for this demo app
-    // it's the simplest way to create a shared state without a proper backend or state manager.
     routes.push(routeWithId);
     
-    addAlert({
-        type: 'new_route',
-        message: `Admin added a new route: ${newRoute.name}.`
-    });
+    // Admin adding a route should probably alert all users, not just themselves.
+    // This is a simplification. In a real app, this would be a system-wide notification.
+    if(user) {
+        addAlert(user.id, {
+            type: 'new_route',
+            message: `Admin added a new route: ${newRoute.name}.`
+        });
+    }
 
     setForceUpdate(n => n + 1); // Trigger a re-render
   };

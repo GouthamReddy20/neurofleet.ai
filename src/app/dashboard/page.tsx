@@ -7,22 +7,33 @@ import { Star, Bus, Wifi, Ticket } from "lucide-react";
 import { routes, buses } from "@/lib/data";
 import { Button } from "@/components/ui/button";
 import Link from "next/link";
+import { useAuth } from '@/lib/auth';
 
 export default function DashboardPage() {
+    const { user } = useAuth();
     const [activeTickets, setActiveTickets] = useState(0);
 
     useEffect(() => {
-        const storedTickets = localStorage.getItem('fleetwise-tickets');
+        if (!user) return;
+        
+        const storageKey = `fleetwise-tickets-${user.id}`;
+        const storedTickets = localStorage.getItem(storageKey);
+        let count = 0;
         if (storedTickets) {
             try {
                 const parsedTickets = JSON.parse(storedTickets);
-                const confirmedTickets = parsedTickets.filter((t: any) => t.status === 'Confirmed');
-                setActiveTickets(confirmedTickets.length);
+                count = parsedTickets.filter((t: any) => t.status === 'Confirmed').length;
             } catch (e) {
                 console.error("Failed to parse tickets from localStorage", e);
             }
         }
-    }, []);
+        // Add initial tickets for demo user '2'
+        if (user.id === '2') {
+             const initialConfirmed = [].filter((t: any) => t.status === 'Confirmed').length;
+             count += initialConfirmed;
+        }
+        setActiveTickets(count);
+    }, [user]);
 
     const stats = [
         { title: "Active Tickets", value: activeTickets.toString(), icon: Ticket },

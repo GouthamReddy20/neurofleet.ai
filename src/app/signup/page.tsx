@@ -8,7 +8,6 @@ import { z } from 'zod';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { Input } from '@/components/ui/input';
-import { Label } from '@/components/ui/label';
 import { Logo } from '@/components/logo';
 import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage } from '@/components/ui/form';
 import { useAuth } from '@/lib/auth';
@@ -47,8 +46,7 @@ export default function SignupPage() {
     setError(null);
     return new Promise(resolve => {
         setTimeout(() => {
-            // Sign up as a passenger by default
-            const result = signup({ ...data, role: 'passenger' });
+            const result = signup(data);
             if (!result.success) {
                 setError(result.error || 'An unknown error occurred.');
             }

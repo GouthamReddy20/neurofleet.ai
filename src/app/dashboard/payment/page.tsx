@@ -16,6 +16,7 @@ import Link from 'next/link';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { routes } from '@/lib/data';
 import { addAlert } from '@/lib/alert-manager';
+import { useAuth } from '@/lib/auth';
 
 interface BookingDetails {
   busId: string;
@@ -65,6 +66,7 @@ export default function PaymentPage() {
   const [paymentMethod, setPaymentMethod] = useState('');
   const router = useRouter();
   const { toast } = useToast();
+  const { user } = useAuth();
 
   useEffect(() => {
     const storedDetails = sessionStorage.getItem('bookingDetails');
@@ -90,7 +92,7 @@ export default function PaymentPage() {
   };
 
   const processPayment = (method: string) => {
-    if (!details) return;
+    if (!details || !user) return;
 
     setLoading(true);
     setPaymentMethod(method);
@@ -114,11 +116,12 @@ export default function PaymentPage() {
       };
 
       try {
-        const existingTickets = JSON.parse(localStorage.getItem('fleetwise-tickets') || '[]');
+        const storageKey = `fleetwise-tickets-${user.id}`;
+        const existingTickets = JSON.parse(localStorage.getItem(storageKey) || '[]');
         existingTickets.push(newTicket);
-        localStorage.setItem('fleetwise-tickets', JSON.stringify(existingTickets));
+        localStorage.setItem(storageKey, JSON.stringify(existingTickets));
 
-        addAlert({
+        addAlert(user.id, {
           type: 'ticket_booked',
           message: `Ticket booked for ${details.seats.length} seat(s) on ${details.busName} (${routeName}).`,
         });

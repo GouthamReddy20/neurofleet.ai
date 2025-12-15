@@ -54,8 +54,9 @@ export default function ProfilePage() {
     });
 
     const onProfileSubmit = (data: ProfileFormValues) => {
+        if (!user) return;
         updateUser({ name: data.name });
-        addAlert({
+        addAlert(user.id, {
             type: 'profile_updated',
             message: 'Your profile name has been updated.',
         });
@@ -66,9 +67,10 @@ export default function ProfilePage() {
     };
 
     const onPasswordSubmit = (data: PasswordFormValues) => {
+        if (!user) return;
         console.log("Password change submitted", data); // This is a mock action
         passwordForm.reset();
-        addAlert({
+        addAlert(user.id, {
             type: 'password_changed',
             message: 'Your password has been changed.',
         });
@@ -83,13 +85,14 @@ export default function ProfilePage() {
     };
 
     const handleFileChange = (event: React.ChangeEvent<HTMLInputElement>) => {
+        if (!user) return;
         const file = event.target.files?.[0];
         if (file) {
             const reader = new FileReader();
             reader.onloadend = () => {
                 const newAvatarUrl = reader.result as string;
                 updateUser({ avatarUrl: newAvatarUrl });
-                 addAlert({
+                 addAlert(user.id, {
                     type: 'profile_updated',
                     message: 'Your profile picture has been updated.',
                 });

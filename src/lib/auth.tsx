@@ -5,6 +5,7 @@ import { useRouter, usePathname } from 'next/navigation';
 import { users } from '@/lib/data';
 import type { User } from '@/lib/types';
 import { Skeleton } from '@/components/ui/skeleton';
+import { useToast } from '@/hooks/use-toast';
 
 interface SignupData {
   name: string;
@@ -17,7 +18,7 @@ interface SignupData {
 interface AuthContextType {
   user: User | null;
   login: (email: string, password?: string, role?: 'passenger' | 'admin', adminSecretKey?: string) => boolean;
-  signup: (data: SignupData) => { success: boolean; error?: string };
+  signup: (data: Omit<SignupData, 'role'>) => { success: boolean; error?: string };
   logout: () => void;
   updateUser: (newDetails: Partial<User>) => void;
   loading: boolean;
@@ -30,6 +31,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   const [loading, setLoading] = useState(true);
   const router = useRouter();
   const pathname = usePathname();
+  const { toast } = useToast();
 
   useEffect(() => {
     try {
@@ -38,7 +40,6 @@ export function AuthProvider({ children }: { children: ReactNode }) {
         const parsedUser = JSON.parse(storedUser);
         const userExists = users.find(u => u.id === parsedUser.id);
         if(userExists) {
-          // Use the stored user data, as it might have been updated
           setUser(parsedUser);
         } else {
            localStorage.removeItem('fleetwise-user');
@@ -81,7 +82,6 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     
     if (foundUser) {
       if (role === 'admin') {
-        // For admin, only check secret key. The value "123456" is a placeholder.
         if (adminSecretKey === '123456') {
           setUser(foundUser);
           localStorage.setItem('fleetwise-user', JSON.stringify(foundUser));
@@ -89,7 +89,6 @@ export function AuthProvider({ children }: { children: ReactNode }) {
           return true;
         }
       } else if (foundUser.password === password) {
-          // For passenger, check password.
           setUser(foundUser);
           localStorage.setItem('fleetwise-user', JSON.stringify(foundUser));
           router.push('/dashboard');
@@ -99,7 +98,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     return false;
   };
 
-  const signup = (data: SignupData): { success: boolean; error?: string } => {
+  const signup = (data: Omit<SignupData, 'role'>): { success: boolean; error?: string } => {
     const existingUser = users.find(u => u.email.toLowerCase() === data.email.toLowerCase());
     if (existingUser) {
       return { success: false, error: 'An account with this email already exists.' };
@@ -114,13 +113,13 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       avatarUrl: `https://picsum.photos/seed/${users.length + 1}/200`
     };
 
-    // Add user to our mock database
     users.push(newUser);
 
-    // Automatically log in the new user
-    setUser(newUser);
-    localStorage.setItem('fleetwise-user', JSON.stringify(newUser));
-    router.push('/dashboard');
+    toast({
+      title: "Account Created!",
+      description: "Your account was created successfully. Please log in.",
+    });
+    router.push('/login');
 
     return { success: true };
   };
@@ -138,7 +137,6 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     setUser(updatedUser);
     localStorage.setItem('fleetwise-user', JSON.stringify(updatedUser));
 
-    // Also update the in-memory 'database' for this session
     const userIndex = users.findIndex(u => u.id === user.id);
     if (userIndex !== -1) {
       users[userIndex] = updatedUser;

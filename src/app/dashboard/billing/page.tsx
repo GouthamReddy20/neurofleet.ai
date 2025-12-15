@@ -9,6 +9,7 @@ import { CreditCard, PlusCircle, Star } from "lucide-react";
 import { AddPaymentMethodDialog } from '@/components/dashboard/add-payment-method-dialog';
 import { useToast } from '@/hooks/use-toast';
 import { TransactionDetailsDialog } from '@/components/dashboard/transaction-details-dialog';
+import { useAuth } from '@/lib/auth';
 
 interface BookedTicket {
     id: string;
@@ -30,10 +31,6 @@ export interface PaymentMethod {
     upiId?: string;
     isPrimary: boolean;
 }
-
-const initialPaymentMethods: PaymentMethod[] = [
-    { id: 'pm-1', type: 'Card', cardType: 'Visa', last4: '1234', expiry: '08/26', isPrimary: true },
-];
 
 const initialBookedTickets: BookedTicket[] = [
     {
@@ -63,15 +60,33 @@ const UpiIcon = () => (
 )
 
 export default function BillingPage() {
+    const { user } = useAuth();
     const [billingHistory, setBillingHistory] = useState<BookedTicket[]>([]);
-    const [paymentMethods, setPaymentMethods] = useState<PaymentMethod[]>(initialPaymentMethods);
+    const [paymentMethods, setPaymentMethods] = useState<PaymentMethod[]>([]);
     const [isAddMethodOpen, setIsAddMethodOpen] = useState(false);
     const [selectedTransaction, setSelectedTransaction] = useState<BookedTicket | null>(null);
     const { toast } = useToast();
 
     useEffect(() => {
-        const storedTickets = localStorage.getItem('fleetwise-tickets');
-        const allTickets = [...initialBookedTickets];
+        if (!user) return;
+
+        // Load payment methods for the current user
+        const pmStorageKey = `fleetwise-pm-${user.id}`;
+        const storedPMs = localStorage.getItem(pmStorageKey);
+        if (storedPMs) {
+            setPaymentMethods(JSON.parse(storedPMs));
+        } else {
+             // Set initial payment method for new users
+            const initialPM = [{ id: 'pm-1', type: 'Card' as const, cardType: 'Visa' as const, last4: '1234', expiry: '08/26', isPrimary: true }];
+            setPaymentMethods(initialPM);
+            localStorage.setItem(pmStorageKey, JSON.stringify(initialPM));
+        }
+
+        // Load billing history for the current user
+        const ticketsStorageKey = `fleetwise-tickets-${user.id}`;
+        const storedTickets = localStorage.getItem(ticketsStorageKey);
+        const allTickets = user.id === '2' ? [...initialBookedTickets] : []; // Pre-populate for demo user '2'
+        
         if (storedTickets) {
             try {
                 const parsedTickets = JSON.parse(storedTickets);
@@ -82,7 +97,15 @@ export default function BillingPage() {
         }
         allTickets.sort((a, b) => new Date(b.date).getTime() - new Date(a.date).getTime());
         setBillingHistory(allTickets);
-    }, []);
+    }, [user]);
+
+    const updatePaymentMethods = (newMethods: PaymentMethod[]) => {
+        setPaymentMethods(newMethods);
+        if (user) {
+            const pmStorageKey = `fleetwise-pm-${user.id}`;
+            localStorage.setItem(pmStorageKey, JSON.stringify(newMethods));
+        }
+    };
 
     const handleAddMethod = (newMethod: Omit<PaymentMethod, 'id' | 'isPrimary'>) => {
         const newPaymentMethod: PaymentMethod = {
@@ -90,16 +113,15 @@ export default function BillingPage() {
             ...newMethod,
             isPrimary: paymentMethods.length === 0,
         };
-        setPaymentMethods(prev => [...prev, newPaymentMethod]);
+        updatePaymentMethods([...paymentMethods, newPaymentMethod]);
     };
 
     const handleSetPrimary = (methodId: string) => {
-        setPaymentMethods(prev =>
-            prev.map(method => ({
-                ...method,
-                isPrimary: method.id === methodId
-            }))
-        );
+        const newMethods = paymentMethods.map(method => ({
+            ...method,
+            isPrimary: method.id === methodId
+        }));
+        updatePaymentMethods(newMethods);
         toast({
             title: "Primary Method Updated",
             description: "Your primary payment method has been changed.",
