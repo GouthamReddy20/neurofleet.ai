@@ -1,3 +1,4 @@
+
 "use client"
 
 import * as React from "react"
@@ -571,7 +572,7 @@ const SidebarMenuButton = React.forwardRef<
     );
 
     const button = href ? (
-      <Link href={href} passHref legacyBehavior>
+      <Link href={href} passHref>
         {buttonContent}
       </Link>
     ) : (
@@ -772,5 +773,7 @@ export {
   SidebarTrigger,
   useSidebar,
 }
+
+    
 
     
