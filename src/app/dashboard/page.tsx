@@ -2,50 +2,32 @@
 
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
-import { MapIcon, Star, Bus, Wifi } from "lucide-react";
+import { Star, Bus, Wifi, MapIcon } from "lucide-react";
 import { routes, buses } from "@/lib/data";
 import { Button } from "@/components/ui/button";
-import { BusMap } from "@/components/dashboard/map";
-import { useMap } from "@/hooks/use-map";
 
 export default function DashboardPage() {
-    const { isLoaded } = useMap();
-
     return (
         <main className="flex-1 p-4 md:p-6 lg:p-8">
             <div className="grid gap-6 grid-cols-1 lg:grid-cols-3 h-full">
-                <div className="lg:col-span-2 h-[calc(100vh-10rem)]">
-                    {isLoaded ? (
-                        <Card className="h-full">
-                            <CardHeader>
-                                <CardTitle>Live Map</CardTitle>
-                                <CardDescription>Real-time location of all active buses.</CardDescription>
-                            </CardHeader>
-                            <CardContent className="h-full pb-6">
-                                <BusMap />
-                            </CardContent>
-                        </Card>
-                    ) : (
-                        <Card className="w-full h-full flex items-center justify-center">
-                            <div className="text-center w-full max-w-md p-4">
-                                <div className="mx-auto bg-muted rounded-full p-3 w-fit">
-                                    <MapIcon className="h-8 w-8 text-muted-foreground" />
+                <div className="lg:col-span-2 space-y-6">
+                     <Card>
+                        <CardHeader>
+                            <CardTitle>Dashboard</CardTitle>
+                            <CardDescription>Welcome to your FleetWise AI dashboard.</CardDescription>
+                        </CardHeader>
+                        <CardContent>
+                           <div className="flex h-full min-h-96 items-center justify-center rounded-lg border-2 border-dashed border-muted-foreground/20 bg-secondary/50 text-center">
+                                <div className="p-4">
+                                     <MapIcon className="mx-auto h-12 w-12 text-muted-foreground" />
+                                     <h3 className="mt-4 text-lg font-semibold">Live Map Feature Coming Soon</h3>
+                                     <p className="mt-2 text-sm text-muted-foreground">
+                                       Real-time bus tracking will be available here.
+                                     </p>
                                 </div>
-                                <CardTitle className="mt-4">Missing Google Maps API Key</CardTitle>
-                                <CardDescription className="mt-2">
-                                    Please add your Google Maps API key to a <code>.env.local</code> file to enable map features.
-                                </CardDescription>
-                                <CardContent className="mt-4">
-                                    <div className="bg-secondary p-4 rounded-md text-sm text-secondary-foreground font-mono">
-                                        <p>NEXT_PUBLIC_GOOGLE_MAPS_API_KEY="YOUR_API_KEY_HERE"</p>
-                                    </div>
-                                    <p className="text-xs text-muted-foreground mt-4">
-                                        After adding the key, you will need to restart the development server. The live map will appear here once configured.
-                                    </p>
-                                </CardContent>
-                            </div>
-                        </Card>
-                    )}
+                           </div>
+                        </CardContent>
+                    </Card>
                 </div>
                 <div className="space-y-6">
                     <Card>

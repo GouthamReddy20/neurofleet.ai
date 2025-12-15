@@ -20,7 +20,7 @@ import { UserNav } from '@/components/user-nav';
 import { useAuth } from '@/lib/auth';
 
 const topMenuItems = [
-    { href: '/dashboard', label: 'Live Map', icon: Home },
+    { href: '/dashboard', label: 'Dashboard', icon: Home },
     { href: '/dashboard/routes', label: 'My Routes', icon: Route },
     { href: '/dashboard/buses', label: 'Buses', icon: Bus },
     { href: '/dashboard/book-ticket', label: 'Book Ticket', icon: Ticket },
