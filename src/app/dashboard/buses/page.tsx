@@ -4,9 +4,9 @@
 import { useState, useMemo, useEffect, useCallback } from 'react';
 import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle } from "@/components/ui/card"
 import { Progress } from "@/components/ui/progress";
-import { buses as initialBuses, routes as allRoutes, users as allUsers } from "@/lib/data";
+import { buses as initialBuses, routes as allRoutes } from "@/lib/data";
 import type { Bus } from '@/lib/types';
-import { Wifi, UserCircle, Search, Route } from 'lucide-react';
+import { Wifi, Search, Route } from 'lucide-react';
 import { Input } from '@/components/ui/input';
 import { SeatSelectionDialog } from '@/components/dashboard/seat-selection-dialog';
 
@@ -51,22 +51,15 @@ export default function PassengerBusesPage() {
         return allRoutes.find(r => r.id === routeId)?.name || 'N/A';
     };
 
-    const getDriverName = (driverId?: string) => {
-        if (!driverId) return 'N/A';
-        return allUsers.find(u => u.id === driverId)?.name || 'Unknown';
-    };
-
     const filteredBuses = useMemo(() => {
         if (!searchTerm) return buses;
 
         const lowercasedFilter = searchTerm.toLowerCase();
         return buses.filter(bus => {
             const routeName = getRouteName(bus.routeId).toLowerCase();
-            const driverName = getDriverName(bus.driverId).toLowerCase();
             return (
                 bus.name.toLowerCase().includes(lowercasedFilter) ||
-                routeName.includes(lowercasedFilter) ||
-                driverName.includes(lowercasedFilter)
+                routeName.includes(lowercasedFilter)
             );
         });
     }, [searchTerm, buses]);
@@ -84,7 +77,7 @@ export default function PassengerBusesPage() {
                         <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-5 w-5 text-muted-foreground" />
                         <Input
                             type="search"
-                            placeholder="Search by bus, route, or driver..."
+                            placeholder="Search by bus or route..."
                             className="w-full pl-10"
                             value={searchTerm}
                             onChange={(e) => setSearchTerm(e.target.value)}
@@ -116,10 +109,7 @@ export default function PassengerBusesPage() {
                                         </div>
                                     </CardContent>
                                     <CardFooter>
-                                        <div className="flex items-center gap-2 text-sm text-muted-foreground">
-                                            <UserCircle className="h-5 w-5" />
-                                            <span className="font-medium">{getDriverName(bus.driverId)}</span>
-                                        </div>
+                                        {/* Driver info removed */}
                                     </CardFooter>
                                 </Card>
                             ))}

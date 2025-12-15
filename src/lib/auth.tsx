@@ -132,7 +132,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     const updatedUsers = [...allUsers, newUser];
     setAllUsers(updatedUsers);
     localStorage.setItem(USERS_STORAGE_KEY, JSON.stringify(updatedUsers));
-    window.dispatchEvent(new StorageEvent('storage', { key: USERS_STORAGE_KEY }));
+    window.dispatchEvent(new StorageEvent('storage', { key: USERS_STORAGE_KEY, newValue: JSON.stringify(updatedUsers) }));
 
 
     toast({
@@ -160,7 +160,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     const updatedUsers = allUsers.map(u => u.id === user.id ? updatedUser : u);
     setAllUsers(updatedUsers);
     localStorage.setItem(USERS_STORAGE_KEY, JSON.stringify(updatedUsers));
-    window.dispatchEvent(new StorageEvent('storage', { key: USERS_STORAGE_KEY }));
+    window.dispatchEvent(new StorageEvent('storage', { key: USERS_STORAGE_KEY, newValue: JSON.stringify(updatedUsers) }));
   };
 
   const value = { user, login, signup, logout, updateUser, loading };

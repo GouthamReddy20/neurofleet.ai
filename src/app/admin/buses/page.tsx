@@ -6,8 +6,8 @@ import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { MoreHorizontal, PlusCircle } from "lucide-react";
-import { buses as initialBuses, routes as initialRoutes, users as initialUsers } from "@/lib/data";
-import type { Bus, Route, User } from "@/lib/types";
+import { buses as initialBuses, routes as initialRoutes } from "@/lib/data";
+import type { Bus, Route } from "@/lib/types";
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -20,12 +20,10 @@ import { AddBusDialog } from '@/components/admin/add-bus-dialog';
 
 const BUSES_STORAGE_KEY = 'fleetwise-buses';
 const ROUTES_STORAGE_KEY = 'fleetwise-routes';
-const USERS_STORAGE_KEY = 'fleetwise-users';
 
 export default function BusesPage() {
   const [buses, setBuses] = useState<Bus[]>([]);
   const [routes, setRoutes] = useState<Route[]>([]);
-  const [users, setUsers] = useState<User[]>([]);
   const [isDialogOpen, setIsDialogOpen] = useState(false);
 
   useEffect(() => {
@@ -40,15 +38,10 @@ export default function BusesPage() {
 
       const storedRoutes = localStorage.getItem(ROUTES_STORAGE_KEY);
       setRoutes(storedRoutes ? JSON.parse(storedRoutes) : initialRoutes);
-
-      // For this demo, we'll assume users list is static from data.ts
-      setUsers(initialUsers);
-
     } catch (e) {
       console.error("Failed to access localStorage", e);
       setBuses(initialBuses);
       setRoutes(initialRoutes);
-      setUsers(initialUsers);
     }
   }, []);
 
@@ -77,13 +70,6 @@ export default function BusesPage() {
   const getRouteName = (routeId: string) => {
     return routes.find(r => r.id === routeId)?.name || 'Unassigned';
   };
-  
-  const getDriverName = (driverId?: string) => {
-    if (!driverId) return 'N/A';
-    return users.find(u => u.id === driverId)?.name || 'Unknown';
-  };
-
-  const drivers = users.filter(u => u.role === 'driver');
 
   return (
     <>
@@ -109,7 +95,6 @@ export default function BusesPage() {
                 <TableRow>
                   <TableHead>Bus Name</TableHead>
                   <TableHead>Route</TableHead>
-                  <TableHead>Driver</TableHead>
                   <TableHead>Occupancy</TableHead>
                   <TableHead>
                     <span className="sr-only">Actions</span>
@@ -121,7 +106,6 @@ export default function BusesPage() {
                   <TableRow key={bus.id}>
                     <TableCell className="font-medium">{bus.name}</TableCell>
                     <TableCell>{getRouteName(bus.routeId)}</TableCell>
-                    <TableCell>{getDriverName(bus.driverId)}</TableCell>
                     <TableCell>
                         <div className='flex items-center gap-2 max-w-48'>
                             <Progress value={(bus.seatStatus.occupied / bus.seatStatus.total) * 100} className="h-2" />

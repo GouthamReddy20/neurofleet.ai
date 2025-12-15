@@ -3,9 +3,7 @@ import { User, Bus, Stop, Route, Seat } from './types';
 export const users: User[] = [
   { id: '1', name: 'Admin User', email: 'admin@gmail.com', role: 'admin', password: 'admin', avatarUrl: 'https://picsum.photos/seed/1/200' },
   { id: '2', name: 'Passenger User', email: 'passenger@fleetwise.ai', password: 'passengerpassword', role: 'passenger', avatarUrl: 'https://picsum.photos/seed/2/200' },
-  { id: '3', name: 'John Davis', email: 'john@example.com', password: 'driverpassword', role: 'driver', avatarUrl: 'https://picsum.photos/seed/3/200' },
   { id: '4', name: 'Alice Johnson', email: 'alice@example.com', password: 'password123', role: 'passenger', avatarUrl: 'https://picsum.photos/seed/4/200' },
-  { id: '5', name: 'Michael Smith', email: 'michael@example.com', password: 'driverpassword', role: 'driver', avatarUrl: 'https://picsum.photos/seed/5/200' },
 ];
 
 export const stops: Stop[] = [
@@ -49,7 +47,6 @@ export const buses: Bus[] = [
     id: 'bus-01', 
     name: 'Express 101',
     routeId: 'route-1', 
-    driverId: '3',
     location: { lat: 34.053, lng: -118.244 }, 
     seatStatus: { total: 40, occupied: 25 },
     seats: generateSeats(40, 25),
@@ -58,7 +55,6 @@ export const buses: Bus[] = [
     id: 'bus-02', 
     name: 'Metro 202',
     routeId: 'route-1', 
-    driverId: '5',
     location: { lat: 34.058, lng: -118.248 }, 
     seatStatus: { total: 40, occupied: 15 },
     seats: generateSeats(40, 15),

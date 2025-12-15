@@ -8,7 +8,7 @@ import {
   DialogTitle,
 } from '@/components/ui/dialog';
 import type { Route, Stop, Bus, User } from '@/lib/types';
-import { MapPin, Bus as BusIcon, Users, UserCircle } from 'lucide-react';
+import { MapPin, Bus as BusIcon, Users } from 'lucide-react';
 import { Badge } from '@/components/ui/badge';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Progress } from '@/components/ui/progress';
@@ -24,14 +24,9 @@ interface RouteDetailsDialogProps {
   setIsOpen: (isOpen: boolean) => void;
 }
 
-export function RouteDetailsDialog({ route, stops, buses, users, isOpen, setIsOpen }: RouteDetailsDialogProps) {
+export function RouteDetailsDialog({ route, stops, buses, isOpen, setIsOpen }: RouteDetailsDialogProps) {
   const getStopName = (stopId: string) => {
     return stops.find(s => s.id === stopId)?.name || 'Unknown Stop';
-  };
-
-  const getDriverName = (driverId?: string) => {
-    if (!driverId) return 'N/A';
-    return users.find(u => u.id === driverId && u.role === 'driver')?.name || 'Unknown';
   };
 
   const routeBuses = buses.filter(bus => bus.routeId === route.id);
@@ -59,13 +54,6 @@ export function RouteDetailsDialog({ route, stops, buses, users, isOpen, setIsOp
                         <Badge variant="secondary">On Time</Badge>
                       </CardHeader>
                       <CardContent className="p-4 pt-0 space-y-3">
-                         <div className="grid grid-cols-2 gap-4 text-sm">
-                            <div className="flex items-center gap-2 text-muted-foreground">
-                                <UserCircle className="h-4 w-4"/>
-                                <span>Driver</span>
-                            </div>
-                            <span className="font-semibold text-right">{getDriverName(bus.driverId)}</span>
-                         </div>
                          <div className="grid grid-cols-2 gap-4 text-sm">
                             <div className="flex items-center gap-2 text-muted-foreground">
                                 <Users className="h-4 w-4"/>
