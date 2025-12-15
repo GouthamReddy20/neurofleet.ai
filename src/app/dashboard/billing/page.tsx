@@ -8,6 +8,7 @@ import { Badge } from "@/components/ui/badge";
 import { CreditCard, PlusCircle, Star } from "lucide-react";
 import { AddPaymentMethodDialog } from '@/components/dashboard/add-payment-method-dialog';
 import { useToast } from '@/hooks/use-toast';
+import { TransactionDetailsDialog } from '@/components/dashboard/transaction-details-dialog';
 
 interface BookedTicket {
     id: string;
@@ -59,6 +60,7 @@ export default function BillingPage() {
     const [billingHistory, setBillingHistory] = useState<BookedTicket[]>([]);
     const [paymentMethods, setPaymentMethods] = useState<PaymentMethod[]>(initialPaymentMethods);
     const [isAddMethodOpen, setIsAddMethodOpen] = useState(false);
+    const [selectedTransaction, setSelectedTransaction] = useState<BookedTicket | null>(null);
     const { toast } = useToast();
 
     useEffect(() => {
@@ -148,7 +150,7 @@ export default function BillingPage() {
                 <Card>
                     <CardHeader>
                         <CardTitle>Billing History</CardTitle>
-                        <CardDescription>A record of all your payments and transactions.</CardDescription>
+                        <CardDescription>A record of all your payments and transactions. Click a row for details.</CardDescription>
                     </CardHeader>
                     <CardContent>
                         <Table>
@@ -164,7 +166,7 @@ export default function BillingPage() {
                             <TableBody>
                                 {billingHistory.length > 0 ? (
                                     billingHistory.map((item) => (
-                                        <TableRow key={item.id}>
+                                        <TableRow key={item.id} className="cursor-pointer" onClick={() => setSelectedTransaction(item)}>
                                             <TableCell>{new Date(item.date).toLocaleDateString()}</TableCell>
                                             <TableCell className="font-medium">
                                                 Ticket for {item.routeName} ({item.seats.length} seat(s))
@@ -178,7 +180,7 @@ export default function BillingPage() {
                                                     {item.status}
                                                 </Badge>
                                             </TableCell>
-                                            <TableCell className="text-right">₹{item.amount.toFixed(2)}</TableCell>
+                                            <TableCell className="text-right font-mono">₹{item.amount.toFixed(2)}</TableCell>
                                         </TableRow>
                                     ))
                                 ) : (
@@ -198,6 +200,13 @@ export default function BillingPage() {
                 setIsOpen={setIsAddMethodOpen}
                 onAddMethod={handleAddMethod}
             />
+            {selectedTransaction && (
+                 <TransactionDetailsDialog
+                    transaction={selectedTransaction}
+                    isOpen={!!selectedTransaction}
+                    setIsOpen={() => setSelectedTransaction(null)}
+                />
+            )}
         </>
     )
 }
