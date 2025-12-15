@@ -14,7 +14,7 @@ import {
   SidebarSeparator,
 } from '@/components/ui/sidebar';
 import { Logo } from '@/components/logo';
-import { Home, Route, ShieldAlert, Bus, User, CreditCard, LogOut } from 'lucide-react';
+import { Home, Route, ShieldAlert, Bus, User, CreditCard, LogOut, Ticket } from 'lucide-react';
 import { usePathname } from 'next/navigation';
 import { UserNav } from '@/components/user-nav';
 import { useAuth } from '@/lib/auth';
@@ -23,6 +23,7 @@ const topMenuItems = [
     { href: '/dashboard', label: 'Live Map', icon: Home },
     { href: '/dashboard/routes', label: 'My Routes', icon: Route },
     { href: '/dashboard/buses', label: 'Buses', icon: Bus },
+    { href: '/dashboard/book-ticket', label: 'Book Ticket', icon: Ticket },
     { href: '/dashboard/alerts', label: 'Alerts', icon: ShieldAlert },
 ];
 
