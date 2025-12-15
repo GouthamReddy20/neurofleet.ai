@@ -11,7 +11,6 @@ import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Logo } from '@/components/logo';
 import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage } from '@/components/ui/form';
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { useAuth } from '@/lib/auth';
 import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert';
 import { AlertCircle } from 'lucide-react';
@@ -19,10 +18,8 @@ import { AlertCircle } from 'lucide-react';
 const signupSchema = z.object({
     name: z.string().min(2, 'Name must be at least 2 characters.'),
     email: z.string().email('Invalid email address.'),
-    role: z.enum(['passenger', 'driver', 'admin']),
     password: z.string().min(6, 'Password must be at least 6 characters.'),
     confirmPassword: z.string(),
-    adminSecretKey: z.string().optional(),
 }).refine(data => data.password === data.confirmPassword, {
     message: "Passwords don't match",
     path: ["confirmPassword"],
@@ -39,21 +36,19 @@ export default function SignupPage() {
     defaultValues: {
       name: '',
       email: '',
-      role: 'passenger',
       password: '',
       confirmPassword: '',
-      adminSecretKey: '',
     },
   });
 
-  const { handleSubmit, watch, formState: { isSubmitting } } = form;
-  const role = watch('role');
+  const { handleSubmit, formState: { isSubmitting } } = form;
 
   const onSubmit: SubmitHandler<SignupSchema> = (data) => {
     setError(null);
     return new Promise(resolve => {
         setTimeout(() => {
-            const result = signup(data);
+            // Sign up as a passenger by default
+            const result = signup({ ...data, role: 'passenger' });
             if (!result.success) {
                 setError(result.error || 'An unknown error occurred.');
             }
@@ -69,7 +64,7 @@ export default function SignupPage() {
           <div className="mb-4 flex justify-center">
             <Logo />
           </div>
-          <CardTitle className="text-2xl font-headline">Create an Account</CardTitle>
+          <CardTitle className="text-2xl font-headline">Create a Passenger Account</CardTitle>
           <CardDescription>
             Enter your information to get started.
           </CardDescription>
@@ -99,41 +94,6 @@ export default function SignupPage() {
                   </FormItem>
                 )}
               />
-               <FormField
-                control={form.control}
-                name="role"
-                render={({ field }) => (
-                  <FormItem>
-                    <FormLabel>Role</FormLabel>
-                    <Select onValueChange={field.onChange} defaultValue={field.value}>
-                      <FormControl>
-                        <SelectTrigger>
-                          <SelectValue placeholder="Select a role" />
-                        </SelectTrigger>
-                      </FormControl>
-                      <SelectContent>
-                        <SelectItem value="passenger">Passenger</SelectItem>
-                        <SelectItem value="driver">Driver</SelectItem>
-                        <SelectItem value="admin">Admin</SelectItem>
-                      </SelectContent>
-                    </Select>
-                    <FormMessage />
-                  </FormItem>
-                )}
-              />
-              {role === 'admin' && (
-                <FormField
-                  control={form.control}
-                  name="adminSecretKey"
-                  render={({ field }) => (
-                    <FormItem>
-                      <FormLabel>Admin Secret Key</FormLabel>
-                      <FormControl><Input type="password" placeholder="Enter secret key" {...field} /></FormControl>
-                      <FormMessage />
-                    </FormItem>
-                  )}
-                />
-              )}
                <FormField
                 control={form.control}
                 name="password"

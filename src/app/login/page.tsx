@@ -13,11 +13,21 @@ import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert';
 import { AlertCircle } from 'lucide-react';
 import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage } from '@/components/ui/form';
 import { Input } from '@/components/ui/input';
-import { users } from '@/lib/data';
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 
 const loginSchema = z.object({
   email: z.string().email({ message: 'Please enter a valid email.' }),
   password: z.string().min(1, 'Password is required.'),
+  role: z.enum(['passenger', 'admin']),
+  adminSecretKey: z.string().optional(),
+}).refine(data => {
+    if (data.role === 'admin') {
+        return !!data.adminSecretKey && data.adminSecretKey.length > 0;
+    }
+    return true;
+}, {
+    message: 'Admin Secret Key is required.',
+    path: ['adminSecretKey'],
 });
 
 type LoginSchema = z.infer<typeof loginSchema>;
@@ -31,21 +41,26 @@ export default function LoginPage() {
     defaultValues: {
       email: '',
       password: '',
+      role: 'passenger',
+      adminSecretKey: '',
     }
   });
 
   const {
     handleSubmit,
+    watch,
     formState: { isSubmitting },
   } = form;
+
+  const role = watch('role');
 
   const onSubmit: SubmitHandler<LoginSchema> = (data) => {
     setError(null);
     return new Promise(resolve => {
       setTimeout(() => {
-        const success = login(data.email, data.password);
+        const success = login(data.email, data.password, data.role, data.adminSecretKey);
         if (!success) {
-          setError('Invalid email or password.');
+          setError('Invalid credentials or secret key.');
         }
         resolve();
       }, 1000);
@@ -60,11 +75,33 @@ export default function LoginPage() {
             <Logo />
           </div>
           <CardTitle className="text-2xl font-headline">Welcome Back</CardTitle>
-          <CardDescription>Enter your email and password to log in.</CardDescription>
+          <CardDescription>Select your role and enter your credentials to log in.</CardDescription>
         </CardHeader>
         <CardContent>
           <Form {...form}>
             <form onSubmit={handleSubmit(onSubmit)} className="grid gap-4">
+              <FormField
+                control={form.control}
+                name="role"
+                render={({ field }) => (
+                  <FormItem>
+                    <FormLabel>Role</FormLabel>
+                    <Select onValueChange={field.onChange} defaultValue={field.value}>
+                      <FormControl>
+                        <SelectTrigger>
+                          <SelectValue placeholder="Select a role" />
+                        </SelectTrigger>
+                      </FormControl>
+                      <SelectContent>
+                        <SelectItem value="passenger">Passenger</SelectItem>
+                        <SelectItem value="admin">Admin</SelectItem>
+                      </SelectContent>
+                    </Select>
+                    <FormMessage />
+                  </FormItem>
+                )}
+              />
+
                <FormField
                 control={form.control}
                 name="email"
@@ -92,6 +129,22 @@ export default function LoginPage() {
                   </FormItem>
                 )}
               />
+
+              {role === 'admin' && (
+                <FormField
+                  control={form.control}
+                  name="adminSecretKey"
+                  render={({ field }) => (
+                    <FormItem>
+                      <FormLabel>Admin Secret Key</FormLabel>
+                      <FormControl>
+                        <Input type="password" placeholder="Enter secret key" {...field} />
+                      </FormControl>
+                      <FormMessage />
+                    </FormItem>
+                  )}
+                />
+              )}
               
               {error && (
                 <Alert variant="destructive">
@@ -109,7 +162,7 @@ export default function LoginPage() {
           <div className="mt-4 text-center text-sm">
             Don&apos;t have an account?{' '}
             <Link href="/signup" className="underline">
-              Sign up
+              Sign up as a Passenger
             </Link>
           </div>
         </CardContent>

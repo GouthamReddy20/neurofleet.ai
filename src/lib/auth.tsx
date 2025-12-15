@@ -9,14 +9,14 @@ import { Skeleton } from '@/components/ui/skeleton';
 interface SignupData {
   name: string;
   email: string;
-  role: 'passenger' | 'driver' | 'admin';
+  role: 'passenger' | 'admin';
   password?: string;
   adminSecretKey?: string;
 }
 
 interface AuthContextType {
   user: User | null;
-  login: (email: string, password?: string) => boolean;
+  login: (email: string, password?: string, role?: 'passenger' | 'admin', adminSecretKey?: string) => boolean;
   signup: (data: SignupData) => { success: boolean; error?: string };
   logout: () => void;
   updateUser: (newDetails: Partial<User>) => void;
@@ -76,9 +76,18 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   }, [user, loading, pathname, router]);
 
 
-  const login = (email: string, password?: string): boolean => {
-    const foundUser = users.find(u => u.email.toLowerCase() === email.toLowerCase());
+  const login = (email: string, password?: string, role?: 'passenger' | 'admin', adminSecretKey?: string): boolean => {
+    const foundUser = users.find(u => u.email.toLowerCase() === email.toLowerCase() && u.role === role);
+    
     if (foundUser && foundUser.password === password) {
+      if (role === 'admin') {
+        // This is a mock check. In a real app, this would be an environment variable on the server.
+        // The value "123456" is a placeholder.
+        if (adminSecretKey !== '123456') {
+          return false;
+        }
+      }
+
       setUser(foundUser);
       localStorage.setItem('fleetwise-user', JSON.stringify(foundUser));
       if (foundUser.role === 'admin') {
@@ -92,14 +101,6 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   };
 
   const signup = (data: SignupData): { success: boolean; error?: string } => {
-    if (data.role === 'admin') {
-        // This is a mock check. In a real app, this would be a server-side check.
-        // The value "123456" is a placeholder.
-        if (data.adminSecretKey !== '123456') {
-            return { success: false, error: 'Invalid Admin Secret Key.' };
-        }
-    }
-    
     const existingUser = users.find(u => u.email.toLowerCase() === data.email.toLowerCase());
     if (existingUser) {
       return { success: false, error: 'An account with this email already exists.' };
@@ -110,7 +111,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       name: data.name,
       email: data.email,
       password: data.password,
-      role: data.role,
+      role: 'passenger', // Only passengers can sign up
       avatarUrl: `https://picsum.photos/seed/${users.length + 1}/200`
     };
 
@@ -120,11 +121,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     // Automatically log in the new user
     setUser(newUser);
     localStorage.setItem('fleetwise-user', JSON.stringify(newUser));
-    if (newUser.role === 'admin') {
-      router.push('/admin');
-    } else {
-      router.push('/dashboard');
-    }
+    router.push('/dashboard');
 
     return { success: true };
   };
