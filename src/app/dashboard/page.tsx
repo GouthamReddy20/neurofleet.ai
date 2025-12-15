@@ -1,5 +1,6 @@
 'use client';
 
+import { useState, useEffect } from 'react';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { Star, Bus, Wifi, Ticket } from "lucide-react";
@@ -8,9 +9,23 @@ import { Button } from "@/components/ui/button";
 import Link from "next/link";
 
 export default function DashboardPage() {
+    const [activeTickets, setActiveTickets] = useState(0);
+
+    useEffect(() => {
+        const storedTickets = localStorage.getItem('fleetwise-tickets');
+        if (storedTickets) {
+            try {
+                const parsedTickets = JSON.parse(storedTickets);
+                const confirmedTickets = parsedTickets.filter((t: any) => t.status === 'Confirmed');
+                setActiveTickets(confirmedTickets.length);
+            } catch (e) {
+                console.error("Failed to parse tickets from localStorage", e);
+            }
+        }
+    }, []);
 
     const stats = [
-        { title: "Active Tickets", value: "1", icon: Ticket },
+        { title: "Active Tickets", value: activeTickets.toString(), icon: Ticket },
         { title: "Favorite Routes", value: "2", icon: Star },
         { title: "Buses Nearby", value: "3", icon: Bus },
     ]

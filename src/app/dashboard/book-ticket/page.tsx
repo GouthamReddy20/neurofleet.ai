@@ -1,20 +1,22 @@
 'use client';
 
+import { useState, useEffect } from 'react';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
-import { Ticket, Bus, Route, Calendar } from 'lucide-react';
+import { Ticket } from 'lucide-react';
 import { Badge } from "@/components/ui/badge";
 
-const bookedTickets = [
-    {
-        id: 'tkt-1',
-        routeName: 'Downtown Express',
-        busName: 'Express 101',
-        seats: ['S5', 'S6'],
-        date: '2024-07-28',
-        amount: 300,
-        status: 'Confirmed'
-    },
+interface BookedTicket {
+    id: string;
+    routeName: string;
+    busName: string;
+    seats: string[];
+    date: string;
+    amount: number;
+    status: 'Confirmed' | 'Used';
+}
+
+const initialBookedTickets: BookedTicket[] = [
     {
         id: 'tkt-2',
         routeName: 'Scenic Route',
@@ -37,6 +39,25 @@ const bookedTickets = [
 
 
 export default function MyTicketsPage() {
+    const [bookedTickets, setBookedTickets] = useState<BookedTicket[]>([]);
+
+    useEffect(() => {
+        // This effect runs only on the client side
+        const storedTickets = localStorage.getItem('fleetwise-tickets');
+        const allTickets = [...initialBookedTickets];
+        if (storedTickets) {
+            try {
+                const parsedTickets = JSON.parse(storedTickets);
+                allTickets.push(...parsedTickets);
+            } catch (e) {
+                console.error("Failed to parse tickets from localStorage", e);
+            }
+        }
+        // Sort tickets by date, newest first
+        allTickets.sort((a, b) => new Date(b.date).getTime() - new Date(a.date).getTime());
+        setBookedTickets(allTickets);
+    }, []);
+
     return (
         <div className="space-y-6 p-4 md:p-6 lg:p-8">
             <div className="flex items-center gap-4">
@@ -70,7 +91,7 @@ export default function MyTicketsPage() {
                                         <TableCell className="font-medium">{ticket.routeName}</TableCell>
                                         <TableCell>{ticket.busName}</TableCell>
                                         <TableCell>{ticket.seats.join(', ')}</TableCell>
-                                        <TableCell>{ticket.date}</TableCell>
+                                        <TableCell>{new Date(ticket.date).toLocaleDateString()}</TableCell>
                                         <TableCell>₹{ticket.amount.toFixed(2)}</TableCell>
                                         <TableCell className="text-right">
                                             <Badge variant={ticket.status === 'Confirmed' ? 'default' : 'secondary'}>

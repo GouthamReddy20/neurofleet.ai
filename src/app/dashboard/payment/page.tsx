@@ -14,10 +14,12 @@ import { CheckCircle, CreditCard, Loader2, AlertCircle } from 'lucide-react';
 import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert';
 import Link from 'next/link';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
-import Image from 'next/image';
+import { routes } from '@/lib/data';
 
 interface BookingDetails {
+  busId: string;
   busName: string;
+  routeId: string;
   seats: string[];
   totalCost: number;
 }
@@ -30,6 +32,30 @@ const paymentSchema = z.object({
 });
 
 type PaymentFormValues = z.infer<typeof paymentSchema>;
+
+const MockQrCode = () => (
+    <svg width="192" height="192" viewBox="0 0 100 100" className="rounded-lg" data-ai-hint="qr code">
+        <rect width="100" height="100" fill="white"/>
+        <rect x="10" y="10" width="30" height="30" fill="black"/>
+        <rect x="15" y="15" width="20" height="20" fill="white"/>
+        <rect x="20" y="20" width="10" height="10" fill="black"/>
+        <rect x="60" y="10" width="30" height="30" fill="black"/>
+        <rect x="65" y="15" width="20" height="20" fill="white"/>
+        <rect x="70" y="20" width="10" height="10" fill="black"/>
+        <rect x="10" y="60" width="30" height="30" fill="black"/>
+        <rect x="15" y="65" width="20" height="20" fill="white"/>
+        <rect x="20" y="70" width="10" height="10" fill="black"/>
+        <rect x="45" y="45" width="10" height="10" fill="black"/>
+        <rect x="55" y="55" width="10" height="10" fill="black"/>
+        <rect x="45" y="65" width="10" height="10" fill="black"/>
+        <rect x="65" y="45" width="10" height="10" fill="black"/>
+        <rect x="75" y="55" width="10" height="10" fill="black"/>
+        <rect x="85" y="65" width="10" height="10" fill="black"/>
+        <rect x="55" y="85" width="10" height="10" fill="black"/>
+        <rect x="45" y="25" width="10" height="10" fill="black"/>
+        <rect x="25" y="45" width="10" height="10" fill="black"/>
+    </svg>
+)
 
 export default function PaymentPage() {
   const [details, setDetails] = useState<BookingDetails | null>(null);
@@ -57,7 +83,13 @@ export default function PaymentPage() {
     },
   });
 
+  const getRouteName = (routeId: string) => {
+    return routes.find(r => r.id === routeId)?.name || 'Unknown Route';
+  };
+
   const handlePayment = () => {
+    if (!details) return;
+
     setLoading(true);
     console.log('Mock Payment submitted');
 
@@ -65,6 +97,25 @@ export default function PaymentPage() {
     setTimeout(() => {
       setLoading(false);
       setPaymentSuccess(true);
+      
+      const newTicket = {
+        id: `tkt-${Date.now()}`,
+        routeName: getRouteName(details.routeId),
+        busName: details.busName,
+        seats: details.seats,
+        date: new Date().toISOString().split('T')[0], // a T-less ISO string for the date
+        amount: details.totalCost,
+        status: 'Confirmed' as const
+      };
+
+      try {
+        const existingTickets = JSON.parse(localStorage.getItem('fleetwise-tickets') || '[]');
+        existingTickets.push(newTicket);
+        localStorage.setItem('fleetwise-tickets', JSON.stringify(existingTickets));
+      } catch (e) {
+          console.error("Could not save ticket to localStorage", e);
+      }
+      
       sessionStorage.removeItem('bookingDetails'); // Clear details after successful payment
       toast({
         title: 'Payment Successful!',
@@ -89,13 +140,13 @@ export default function PaymentPage() {
                 <AlertCircle className="h-4 w-4" />
                 <AlertTitle>What's next?</AlertTitle>
                 <AlertDescription>
-                  You will receive an email confirmation shortly with your ticket details. You can also view your active tickets on the dashboard.
+                  You can now view your active tickets on the My Tickets page.
                 </AlertDescription>
               </Alert>
             </CardContent>
             <CardFooter>
               <Button asChild className="w-full">
-                <Link href="/dashboard">Return to Dashboard</Link>
+                <Link href="/dashboard/book-ticket">Go to My Tickets</Link>
               </Button>
             </CardFooter>
           </Card>
@@ -178,13 +229,6 @@ export default function PaymentPage() {
                           )}
                         />
                       </div>
-                      <Alert variant="destructive">
-                        <AlertCircle className="h-4 w-4" />
-                        <AlertTitle>Demo Only</AlertTitle>
-                        <AlertDescription>
-                          This is a mock payment form. Do not enter real credit card details.
-                        </AlertDescription>
-                      </Alert>
                        <Button type="submit" className="w-full" disabled={loading}>
                         {loading && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}
                         {loading ? 'Processing...' : `Pay ₹${details?.totalCost.toFixed(2)}`}
@@ -195,8 +239,8 @@ export default function PaymentPage() {
               <TabsContent value="upi">
                 <div className="space-y-4 pt-4">
                     <div className="flex flex-col items-center justify-center space-y-2">
-                         <div className="w-48 h-48 bg-muted flex items-center justify-center">
-                            <Image src="https://picsum.photos/seed/qr-code/200/200" width={192} height={192} alt="Mock QR Code" data-ai-hint="qr code" />
+                         <div className="w-48 h-48 bg-background flex items-center justify-center p-2 border rounded-lg">
+                            <MockQrCode />
                          </div>
                          <p className="text-sm text-muted-foreground">Scan the QR code with your UPI app</p>
                     </div>
