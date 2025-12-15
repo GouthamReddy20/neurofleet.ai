@@ -6,7 +6,7 @@ import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
-import { getInitials } from '@/lib/utils';
+import { getInitials, cn } from '@/lib/utils';
 import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { z } from 'zod';
@@ -29,6 +29,17 @@ const passwordSchema = z.object({
 
 type ProfileFormValues = z.infer<typeof profileSchema>;
 type PasswordFormValues = z.infer<typeof passwordSchema>;
+
+const availableAvatars = [
+    'https://picsum.photos/seed/1/200',
+    'https://picsum.photos/seed/2/200',
+    'https://picsum.photos/seed/3/200',
+    'https://picsum.photos/seed/4/200',
+    'https://picsum.photos/seed/5/200',
+    'https://picsum.photos/seed/6/200',
+    'https://picsum.photos/seed/7/200',
+    'https://picsum.photos/seed/8/200',
+];
 
 export default function ProfilePage() {
     const { user, updateUser } = useAuth();
@@ -75,6 +86,18 @@ export default function ProfilePage() {
         });
     };
 
+    const handleAvatarChange = (newAvatarUrl: string) => {
+        updateUser({ avatarUrl: newAvatarUrl });
+        addAlert({
+            type: 'profile_updated',
+            message: 'Your profile picture has been updated.',
+        });
+        toast({
+            title: "Avatar Updated",
+            description: "Your profile picture has been successfully changed.",
+        });
+    };
+
     if (!user) {
         return (
              <div className="p-4 md:p-6 lg:p-8">
@@ -103,6 +126,26 @@ export default function ProfilePage() {
                         </div>
                     </div>
                 </CardHeader>
+            </Card>
+
+            <Card>
+                <CardHeader>
+                    <CardTitle>Change Avatar</CardTitle>
+                    <CardDescription>Select a new profile picture from the options below.</CardDescription>
+                </CardHeader>
+                <CardContent className="flex flex-wrap gap-4">
+                    {availableAvatars.map((url) => (
+                        <button key={url} onClick={() => handleAvatarChange(url)} className="rounded-full focus:outline-none focus:ring-2 focus:ring-primary focus:ring-offset-2">
+                            <Avatar className={cn(
+                                "h-16 w-16 border-2 transition-all",
+                                user.avatarUrl === url ? "border-primary" : "border-transparent hover:border-primary/50"
+                            )}>
+                                <AvatarImage src={url} />
+                                <AvatarFallback>AV</AvatarFallback>
+                            </Avatar>
+                        </button>
+                    ))}
+                </CardContent>
             </Card>
 
             <div className="grid grid-cols-1 lg:grid-cols-2 gap-8">
