@@ -7,7 +7,8 @@ import { MapIcon } from "lucide-react";
 export default function DashboardPage() {
     const apiKey = process.env.NEXT_PUBLIC_GOOGLE_MAPS_API_KEY;
 
-    if (!apiKey) {
+    // A key is considered missing if it's undefined, null, or an empty string.
+    if (!apiKey || apiKey === "") {
         return (
             <main className="flex-1 flex items-center justify-center p-4 md:p-6 lg:p-8">
                 <Card className="w-full max-w-md text-center">
