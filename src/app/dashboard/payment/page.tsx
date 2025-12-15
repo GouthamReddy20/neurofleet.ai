@@ -8,12 +8,13 @@ import { z } from 'zod';
 import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
-import { Label } from '@/components/ui/label';
 import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage } from '@/components/ui/form';
 import { useToast } from '@/hooks/use-toast';
 import { CheckCircle, CreditCard, Loader2, AlertCircle } from 'lucide-react';
 import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert';
 import Link from 'next/link';
+import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
+import Image from 'next/image';
 
 interface BookingDetails {
   busName: string;
@@ -56,9 +57,9 @@ export default function PaymentPage() {
     },
   });
 
-  const onSubmit = (data: PaymentFormValues) => {
+  const handlePayment = () => {
     setLoading(true);
-    console.log('Mock Payment submitted:', data);
+    console.log('Mock Payment submitted');
 
     // Simulate API call for payment processing
     setTimeout(() => {
@@ -106,87 +107,111 @@ export default function PaymentPage() {
     <main className="p-4 md:p-6 lg:p-8">
       <div className="max-w-lg mx-auto">
         <Card>
-          <Form {...form}>
-            <form onSubmit={form.handleSubmit(onSubmit)}>
-              <CardHeader>
-                <CardTitle className="text-2xl font-headline flex items-center gap-2">
-                  <CreditCard /> Secure Payment
-                </CardTitle>
-                <CardDescription>
-                  Enter your payment details to complete the booking. Total: <strong>${details?.totalCost.toFixed(2)}</strong>
-                </CardDescription>
-              </CardHeader>
-              <CardContent className="space-y-4">
-                <FormField
-                  control={form.control}
-                  name="cardName"
-                  render={({ field }) => (
-                    <FormItem>
-                      <FormLabel>Name on Card</FormLabel>
-                      <FormControl>
-                        <Input placeholder="John Doe" {...field} />
-                      </FormControl>
-                      <FormMessage />
-                    </FormItem>
-                  )}
-                />
-                <FormField
-                  control={form.control}
-                  name="cardNumber"
-                  render={({ field }) => (
-                    <FormItem>
-                      <FormLabel>Card Number</FormLabel>
-                      <FormControl>
-                        <Input placeholder="0000 0000 0000 0000" {...field} />
-                      </FormControl>
-                      <FormMessage />
-                    </FormItem>
-                  )}
-                />
-                <div className="grid grid-cols-2 gap-4">
-                  <FormField
-                    control={form.control}
-                    name="expiryDate"
-                    render={({ field }) => (
-                      <FormItem>
-                        <FormLabel>Expiry Date</FormLabel>
-                        <FormControl>
-                          <Input placeholder="MM/YY" {...field} />
-                        </FormControl>
-                        <FormMessage />
-                      </FormItem>
-                    )}
-                  />
-                  <FormField
-                    control={form.control}
-                    name="cvv"
-                    render={({ field }) => (
-                      <FormItem>
-                        <FormLabel>CVV</FormLabel>
-                        <FormControl>
-                          <Input placeholder="123" {...field} />
-                        </FormControl>
-                        <FormMessage />
-                      </FormItem>
-                    )}
-                  />
+          <CardHeader>
+            <CardTitle className="text-2xl font-headline">
+              Secure Payment
+            </CardTitle>
+            <CardDescription>
+              Total Amount: <strong>₹{details?.totalCost.toFixed(2)}</strong>
+            </CardDescription>
+          </CardHeader>
+          <CardContent>
+            <Tabs defaultValue="credit-card" className="w-full">
+              <TabsList className="grid w-full grid-cols-2">
+                <TabsTrigger value="credit-card">Credit Card</TabsTrigger>
+                <TabsTrigger value="upi">UPI</TabsTrigger>
+              </TabsList>
+              <TabsContent value="credit-card">
+                 <Form {...form}>
+                    <form onSubmit={form.handleSubmit(handlePayment)} className="space-y-4 pt-4">
+                      <FormField
+                        control={form.control}
+                        name="cardName"
+                        render={({ field }) => (
+                          <FormItem>
+                            <FormLabel>Name on Card</FormLabel>
+                            <FormControl>
+                              <Input placeholder="John Doe" {...field} />
+                            </FormControl>
+                            <FormMessage />
+                          </FormItem>
+                        )}
+                      />
+                      <FormField
+                        control={form.control}
+                        name="cardNumber"
+                        render={({ field }) => (
+                          <FormItem>
+                            <FormLabel>Card Number</FormLabel>
+                            <FormControl>
+                              <Input placeholder="0000 0000 0000 0000" {...field} />
+                            </FormControl>
+                            <FormMessage />
+                          </FormItem>
+                        )}
+                      />
+                      <div className="grid grid-cols-2 gap-4">
+                        <FormField
+                          control={form.control}
+                          name="expiryDate"
+                          render={({ field }) => (
+                            <FormItem>
+                              <FormLabel>Expiry Date</FormLabel>
+                              <FormControl>
+                                <Input placeholder="MM/YY" {...field} />
+                              </FormControl>
+                              <FormMessage />
+                            </FormItem>
+                          )}
+                        />
+                        <FormField
+                          control={form.control}
+                          name="cvv"
+                          render={({ field }) => (
+                            <FormItem>
+                              <FormLabel>CVV</FormLabel>
+                              <FormControl>
+                                <Input placeholder="123" {...field} />
+                              </FormControl>
+                              <FormMessage />
+                            </FormItem>
+                          )}
+                        />
+                      </div>
+                      <Alert variant="destructive">
+                        <AlertCircle className="h-4 w-4" />
+                        <AlertTitle>Demo Only</AlertTitle>
+                        <AlertDescription>
+                          This is a mock payment form. Do not enter real credit card details.
+                        </AlertDescription>
+                      </Alert>
+                       <Button type="submit" className="w-full" disabled={loading}>
+                        {loading && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}
+                        {loading ? 'Processing...' : `Pay ₹${details?.totalCost.toFixed(2)}`}
+                      </Button>
+                    </form>
+                  </Form>
+              </TabsContent>
+              <TabsContent value="upi">
+                <div className="space-y-4 pt-4">
+                    <div className="flex flex-col items-center justify-center space-y-2">
+                         <div className="w-48 h-48 bg-muted flex items-center justify-center">
+                            <Image src="https://picsum.photos/seed/qr-code/200/200" width={192} height={192} alt="Mock QR Code" data-ai-hint="qr code" />
+                         </div>
+                         <p className="text-sm text-muted-foreground">Scan the QR code with your UPI app</p>
+                    </div>
+                    <div className="text-center text-muted-foreground">OR</div>
+                    <div className="text-center">
+                        <p className="font-mono text-sm p-2 bg-secondary rounded-md">fleetwise-ai@fakebank</p>
+                    </div>
+                    <Button onClick={handlePayment} className="w-full" disabled={loading}>
+                        {loading && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}
+                        {loading ? 'Processing...' : `Pay ₹${details?.totalCost.toFixed(2)}`}
+                    </Button>
                 </div>
-                 <Alert variant="destructive">
-                  <AlertCircle className="h-4 w-4" />
-                  <AlertTitle>Demo Only</AlertTitle>
-                  <AlertDescription>
-                    This is a mock payment form. Do not enter real credit card details.
-                  </AlertDescription>
-                </Alert>
-              </CardContent>
-              <CardFooter>
-                <Button type="submit" className="w-full" disabled={loading}>
-                  {loading && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}
-                  {loading ? 'Processing...' : `Pay $${details?.totalCost.toFixed(2)}`}
-                </Button>
-              </CardFooter>
-            </form>
-          </Form>
+              </TabsContent>
+            </Tabs>
+          </CardContent>
         </Card>
       </div>
     </main>

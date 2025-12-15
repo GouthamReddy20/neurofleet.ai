@@ -12,7 +12,6 @@ import {
 } from '@/components/ui/dialog';
 import { Button } from '@/components/ui/button';
 import { ScrollArea } from '@/components/ui/scroll-area';
-import { Badge } from '@/components/ui/badge';
 import { cn } from '@/lib/utils';
 import type { Bus, Seat } from '@/lib/types';
 import { Armchair, Ticket } from 'lucide-react';
@@ -42,17 +41,17 @@ const SeatComponent = ({ seat, isSelected, onSelect }: { seat: Seat; isSelected:
 };
 
 const SeatLegend = () => (
-  <div className="flex flex-wrap items-center justify-center gap-4 text-sm">
+  <div className="flex flex-wrap items-center justify-center gap-x-4 gap-y-2 text-sm">
     <div className="flex items-center gap-2">
-      <div className="h-5 w-5 rounded bg-secondary border"></div>
+      <Armchair className="h-5 w-5 text-secondary-foreground/80" />
       <span>Available</span>
     </div>
     <div className="flex items-center gap-2">
-      <div className="h-5 w-5 rounded bg-primary"></div>
+      <Armchair className="h-5 w-5 text-primary" />
       <span>Selected</span>
     </div>
     <div className="flex items-center gap-2">
-      <div className="h-5 w-5 rounded bg-muted"></div>
+      <Armchair className="h-5 w-5 text-muted-foreground" />
       <span>Booked</span>
     </div>
   </div>
@@ -61,7 +60,7 @@ const SeatLegend = () => (
 export function SeatSelectionDialog({ bus, isOpen, setIsOpen }: SeatSelectionDialogProps) {
   const [selectedSeats, setSelectedSeats] = useState<Seat[]>([]);
   const router = useRouter();
-  const ticketPrice = 2.50;
+  const ticketPrice = 150.00;
 
   const handleSelectSeat = (seat: Seat) => {
     setSelectedSeats(prev => {
@@ -96,7 +95,7 @@ export function SeatSelectionDialog({ bus, isOpen, setIsOpen }: SeatSelectionDia
         </DialogHeader>
         <div className="grid grid-cols-1 md:grid-cols-3 gap-6 py-4">
           <div className="md:col-span-2">
-            <ScrollArea className="h-80 w-full rounded-md border p-4">
+            <ScrollArea className="h-80 w-full rounded-md border bg-gray-100 dark:bg-gray-900 p-4">
               <div className="grid grid-cols-5 gap-2 sm:gap-3">
                 {bus.seats.map(seat => (
                   <SeatComponent
@@ -118,7 +117,7 @@ export function SeatSelectionDialog({ bus, isOpen, setIsOpen }: SeatSelectionDia
               </div>
               <div className="flex justify-between items-center">
                 <span className="text-muted-foreground">Ticket Price:</span>
-                <span className="font-medium">${ticketPrice.toFixed(2)}</span>
+                <span className="font-medium">₹{ticketPrice.toFixed(2)}</span>
               </div>
               <div className="flex justify-between items-center">
                 <span className="text-muted-foreground">Selected Seats:</span>
@@ -126,7 +125,7 @@ export function SeatSelectionDialog({ bus, isOpen, setIsOpen }: SeatSelectionDia
               </div>
               <div className="flex justify-between items-center font-bold text-xl">
                 <span>Total:</span>
-                <span>${(selectedSeats.length * ticketPrice).toFixed(2)}</span>
+                <span>₹{(selectedSeats.length * ticketPrice).toFixed(2)}</span>
               </div>
               <div className="text-xs text-muted-foreground pt-2">
                 Seats selected: {selectedSeats.map(s => s.number).join(', ') || 'None'}

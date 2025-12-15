@@ -120,15 +120,15 @@ export default function BookingConfirmationPage() {
             <div className="p-4 bg-secondary rounded-lg space-y-2">
                 <div className="flex justify-between text-muted-foreground">
                     <span>Subtotal</span>
-                    <span>${details.totalCost.toFixed(2)}</span>
+                    <span>₹{details.totalCost.toFixed(2)}</span>
                 </div>
                 <div className="flex justify-between text-muted-foreground">
                     <span>Taxes & Fees</span>
-                    <span>$0.00</span>
+                    <span>₹0.00</span>
                 </div>
                 <div className="flex justify-between font-bold text-2xl">
                     <span>Total</span>
-                    <span>${details.totalCost.toFixed(2)}</span>
+                    <span>₹{details.totalCost.toFixed(2)}</span>
                 </div>
             </div>
 

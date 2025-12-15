@@ -22,7 +22,7 @@ const topMenuItems = [
     { href: '/dashboard', label: 'Dashboard', icon: Home },
     { href: '/dashboard/routes', label: 'My Routes', icon: Route },
     { href: '/dashboard/buses', label: 'Buses', icon: Bus },
-    { href: '/dashboard/book-ticket', label: 'Book Ticket', icon: Ticket },
+    { href: '/dashboard/book-ticket', label: 'My Tickets', icon: Ticket },
     { href: '/dashboard/alerts', label: 'Alerts', icon: ShieldAlert },
 ];
 
