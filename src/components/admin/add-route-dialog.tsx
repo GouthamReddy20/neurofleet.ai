@@ -49,11 +49,6 @@ export function AddRouteDialog({ isOpen, setIsOpen, onAddRoute, allStops }: AddR
 
   const selectedStopIds = watch('stops');
 
-  useEffect(() => {
-    // This will re-trigger validation when selectedStopIds changes.
-    setValue('stops', selectedStopIds, { shouldValidate: true, shouldDirty: true });
-  }, [selectedStopIds, setValue]);
-
   const onDragStart = (e: React.DragEvent<HTMLDivElement>, index: number) => {
     e.dataTransfer.setData('draggedIndex', index.toString());
   };
@@ -80,7 +75,7 @@ export function AddRouteDialog({ isOpen, setIsOpen, onAddRoute, allStops }: AddR
     const newStops = currentStops.includes(stopId)
       ? currentStops.filter(id => id !== stopId)
       : [...currentStops, stopId];
-    setValue('stops', newStops);
+    setValue('stops', newStops, { shouldValidate: true });
   };
 
   const availableStops = allStops.filter(stop => !selectedStopIds.includes(stop.id));
