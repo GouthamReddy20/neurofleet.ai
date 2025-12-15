@@ -10,6 +10,7 @@ export type Bus = {
   id: string;
   name: string;
   routeId: string;
+  driverId?: string;
   location: {
     lat: number;
     lng: number;

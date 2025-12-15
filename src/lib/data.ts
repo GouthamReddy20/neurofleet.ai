@@ -28,6 +28,7 @@ export const buses: Bus[] = [
     id: 'bus-01', 
     name: 'Express 101',
     routeId: 'route-1', 
+    driverId: '3',
     location: { lat: 34.053, lng: -118.244 }, 
     seatStatus: { total: 40, occupied: 25 } 
   },
@@ -35,6 +36,7 @@ export const buses: Bus[] = [
     id: 'bus-02', 
     name: 'Metro 202',
     routeId: 'route-1', 
+    driverId: '5',
     location: { lat: 34.058, lng: -118.248 }, 
     seatStatus: { total: 40, occupied: 15 } 
   },
