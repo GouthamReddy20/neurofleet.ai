@@ -1,3 +1,16 @@
 {
-  "placeholderImages": []
+  "placeholderImages": [
+    {
+      "id": "hero-bus-interior",
+      "description": "Modern and clean bus interior with sunlight streaming through the windows.",
+      "imageUrl": "https://images.unsplash.com/photo-1657721780742-b76814d112e6?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3NDE5ODJ8MHwxfHNlYXJjaHw2fHxidXMlMjBpbnRlcmlvcnxlbnwwfHx8fDE3NjU2OTUxNTJ8MA&ixlib=rb-4.1.0&q=80&w=1080",
+      "imageHint": "bus interior"
+    },
+    {
+      "id": "logo",
+      "description": "FleetWise AI Logo",
+      "imageUrl": "https://images.unsplash.com/photo-1722546481849-88a2136d8bf0?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3NDE5ODJ8MHwxfHNlYXJjaHw5fHxidXMlMjBsb2dvfGVufDB8fHx8MTc2NTc0NTgzOHww&ixlib=rb-4.1.0&q=80&w=1080",
+      "imageHint": "bus logo"
+    }
+  ]
 }

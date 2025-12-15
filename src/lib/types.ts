@@ -1,0 +1,36 @@
+export type User = {
+  id: string;
+  name: string;
+  email: string;
+  role: 'admin' | 'passenger' | 'driver';
+  avatarUrl?: string;
+};
+
+export type Bus = {
+  id: string;
+  name: string;
+  routeId: string;
+  location: {
+    lat: number;
+    lng: number;
+  };
+  seatStatus: {
+    total: number;
+    occupied: number;
+  };
+};
+
+export type Stop = {
+  id: string;
+  name: string;
+  location: {
+    lat: number;
+    lng: number;
+  };
+};
+
+export type Route = {
+  id: string;
+  name:string;
+  stops: string[]; // Array of stop IDs
+};
