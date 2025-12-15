@@ -12,12 +12,11 @@ import { Logo } from '@/components/logo';
 import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert';
 import { AlertCircle } from 'lucide-react';
 import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage } from '@/components/ui/form';
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { Input } from '@/components/ui/input';
 import { users } from '@/lib/data';
 
 const loginSchema = z.object({
-  email: z.string().email({ message: 'Please select a profile.' }),
+  email: z.string().email({ message: 'Please enter a valid email.' }),
   password: z.string().min(1, 'Password is required.'),
 });
 
@@ -46,7 +45,7 @@ export default function LoginPage() {
       setTimeout(() => {
         const success = login(data.email, data.password);
         if (!success) {
-          setError('Invalid profile or password.');
+          setError('Invalid email or password.');
         }
         resolve();
       }, 1000);
@@ -61,34 +60,20 @@ export default function LoginPage() {
             <Logo />
           </div>
           <CardTitle className="text-2xl font-headline">Welcome Back</CardTitle>
-          <CardDescription>Select a profile and enter the password to log in.</CardDescription>
+          <CardDescription>Enter your email and password to log in.</CardDescription>
         </CardHeader>
         <CardContent>
           <Form {...form}>
             <form onSubmit={handleSubmit(onSubmit)} className="grid gap-4">
-              <FormField
+               <FormField
                 control={form.control}
                 name="email"
                 render={({ field }) => (
                   <FormItem>
-                    <FormLabel>Profile</FormLabel>
-                    <Select onValueChange={field.onChange} defaultValue={field.value}>
-                      <FormControl>
-                        <SelectTrigger>
-                          <SelectValue placeholder="Select a user profile" />
-                        </SelectTrigger>
-                      </FormControl>
-                      <SelectContent>
-                        {users.map(user => (
-                          <SelectItem key={user.id} value={user.email}>
-                            <div className="flex items-center gap-2">
-                              <span>{user.name}</span>
-                              <span className="text-xs text-muted-foreground">({user.role})</span>
-                            </div>
-                          </SelectItem>
-                        ))}
-                      </SelectContent>
-                    </Select>
+                    <FormLabel>Email</FormLabel>
+                    <FormControl>
+                        <Input type="email" placeholder="m@example.com" {...field} />
+                    </FormControl>
                     <FormMessage />
                   </FormItem>
                 )}

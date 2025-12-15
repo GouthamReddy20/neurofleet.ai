@@ -6,9 +6,18 @@ import { users } from '@/lib/data';
 import type { User } from '@/lib/types';
 import { Skeleton } from '@/components/ui/skeleton';
 
+interface SignupData {
+  name: string;
+  email: string;
+  role: 'passenger' | 'driver' | 'admin';
+  password?: string;
+  adminSecretKey?: string;
+}
+
 interface AuthContextType {
   user: User | null;
   login: (email: string, password?: string) => boolean;
+  signup: (data: SignupData) => { success: boolean; error?: string };
   logout: () => void;
   updateUser: (newDetails: Partial<User>) => void;
   loading: boolean;
@@ -82,6 +91,44 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     return false;
   };
 
+  const signup = (data: SignupData): { success: boolean; error?: string } => {
+    if (data.role === 'admin') {
+        // This is a mock check. In a real app, this would be a server-side check.
+        // The value "123456" is a placeholder.
+        if (data.adminSecretKey !== '123456') {
+            return { success: false, error: 'Invalid Admin Secret Key.' };
+        }
+    }
+    
+    const existingUser = users.find(u => u.email.toLowerCase() === data.email.toLowerCase());
+    if (existingUser) {
+      return { success: false, error: 'An account with this email already exists.' };
+    }
+
+    const newUser: User = {
+      id: `user-${Date.now()}`,
+      name: data.name,
+      email: data.email,
+      password: data.password,
+      role: data.role,
+      avatarUrl: `https://picsum.photos/seed/${users.length + 1}/200`
+    };
+
+    // Add user to our mock database
+    users.push(newUser);
+
+    // Automatically log in the new user
+    setUser(newUser);
+    localStorage.setItem('fleetwise-user', JSON.stringify(newUser));
+    if (newUser.role === 'admin') {
+      router.push('/admin');
+    } else {
+      router.push('/dashboard');
+    }
+
+    return { success: true };
+  };
+
   const logout = () => {
     setUser(null);
     localStorage.removeItem('fleetwise-user');
@@ -102,7 +149,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     }
   };
 
-  const value = { user, login, logout, updateUser, loading };
+  const value = { user, login, signup, logout, updateUser, loading };
 
   if(loading) {
     return <div className="w-full h-screen flex items-center justify-center">
