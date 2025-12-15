@@ -1,7 +1,7 @@
 import { User, Bus, Stop, Route, Seat } from './types';
 
 export const users: User[] = [
-  { id: '1', name: 'Admin User', email: 'admin@nerufleet.com', role: 'admin', avatarUrl: 'https://picsum.photos/seed/1/200' },
+  { id: '1', name: 'Admin User', email: 'admin@gmail.com', role: 'admin', avatarUrl: 'https://picsum.photos/seed/1/200' },
   { id: '2', name: 'Passenger User', email: 'passenger@fleetwise.ai', password: 'passengerpassword', role: 'passenger', avatarUrl: 'https://picsum.photos/seed/2/200' },
   { id: '4', name: 'Alice Johnson', email: 'alice@example.com', password: 'password123', role: 'passenger', avatarUrl: 'https://picsum.photos/seed/4/200' },
 ];

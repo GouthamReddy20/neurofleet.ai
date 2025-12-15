@@ -81,21 +81,23 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   const login = (email: string, password?: string, role?: 'passenger' | 'admin', adminSecretKey?: string): boolean => {
     const foundUser = users.find(u => u.email.toLowerCase() === email.toLowerCase());
     
-    if (foundUser) {
-      if (role === 'admin') {
-        if (foundUser.email === 'admin@nerufleet.com' && adminSecretKey === process.env.NEXT_PUBLIC_ADMIN_SECRET_KEY) {
-          setUser(foundUser);
-          localStorage.setItem('fleetwise-user', JSON.stringify(foundUser));
-          router.push('/admin');
-          return true;
+    if (role === 'admin') {
+        if (email.toLowerCase() === 'admin@gmail.com' && adminSecretKey === 'admin') {
+            const adminUser = users.find(u => u.role === 'admin');
+            if (adminUser) {
+                setUser(adminUser);
+                localStorage.setItem('fleetwise-user', JSON.stringify(adminUser));
+                router.push('/admin');
+                return true;
+            }
         }
-      } else if (role === 'passenger' && foundUser.password === password) {
-          setUser(foundUser);
-          localStorage.setItem('fleetwise-user', JSON.stringify(foundUser));
-          router.push('/dashboard');
-          return true;
-      }
+    } else if (foundUser && role === 'passenger' && foundUser.password === password) {
+        setUser(foundUser);
+        localStorage.setItem('fleetwise-user', JSON.stringify(foundUser));
+        router.push('/dashboard');
+        return true;
     }
+
     return false;
   };
 
