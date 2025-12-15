@@ -16,12 +16,12 @@ import {
 import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage } from '@/components/ui/form';
 import { Input } from '@/components/ui/input';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
-import type { Bus, Route, User } from '@/lib/types';
+import type { Route } from '@/lib/types';
 
 const busSchema = z.object({
   name: z.string().min(3, 'Bus name must be at least 3 characters.'),
   routeId: z.string().min(1, 'Please select a route.'),
-  driverId: z.string().min(1, 'Please assign a driver.'),
+  numberOfSeats: z.coerce.number().min(10, 'A bus must have at least 10 seats.').max(80, 'A bus can have at most 80 seats.'),
 });
 
 type BusFormValues = z.infer<typeof busSchema>;
@@ -29,18 +29,17 @@ type BusFormValues = z.infer<typeof busSchema>;
 interface AddBusDialogProps {
   isOpen: boolean;
   setIsOpen: (isOpen: boolean) => void;
-  onAddBus: (data: Omit<Bus, 'id' | 'location' | 'seatStatus' | 'seats'>) => void;
+  onAddBus: (data: BusFormValues) => void;
   routes: Route[];
-  drivers: User[];
 }
 
-export function AddBusDialog({ isOpen, setIsOpen, onAddBus, routes, drivers }: AddBusDialogProps) {
+export function AddBusDialog({ isOpen, setIsOpen, onAddBus, routes }: AddBusDialogProps) {
   const form = useForm<BusFormValues>({
     resolver: zodResolver(busSchema),
     defaultValues: {
       name: '',
       routeId: '',
-      driverId: '',
+      numberOfSeats: 40,
     },
   });
 
@@ -105,24 +104,13 @@ export function AddBusDialog({ isOpen, setIsOpen, onAddBus, routes, drivers }: A
             />
             <FormField
               control={form.control}
-              name="driverId"
+              name="numberOfSeats"
               render={({ field }) => (
                 <FormItem>
-                  <FormLabel>Assign a Driver</FormLabel>
-                  <Select onValueChange={field.onChange} defaultValue={field.value}>
-                    <FormControl>
-                      <SelectTrigger>
-                        <SelectValue placeholder="Select a driver" />
-                      </SelectTrigger>
-                    </FormControl>
-                    <SelectContent>
-                      {drivers.map(driver => (
-                        <SelectItem key={driver.id} value={driver.id}>
-                          {driver.name}
-                        </SelectItem>
-                      ))}
-                    </SelectContent>
-                  </Select>
+                  <FormLabel>Number of Seats</FormLabel>
+                  <FormControl>
+                    <Input type="number" {...field} />
+                  </FormControl>
                   <FormMessage />
                 </FormItem>
               )}

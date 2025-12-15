@@ -1,18 +1,51 @@
+
 'use client';
 
-import { useState, useMemo } from 'react';
+import { useState, useMemo, useEffect, useCallback } from 'react';
 import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle } from "@/components/ui/card"
 import { Progress } from "@/components/ui/progress";
 import { buses as initialBuses, routes as allRoutes, users as allUsers } from "@/lib/data";
-import type { Bus, Seat } from '@/lib/types';
+import type { Bus } from '@/lib/types';
 import { Wifi, UserCircle, Search, Route } from 'lucide-react';
 import { Input } from '@/components/ui/input';
 import { SeatSelectionDialog } from '@/components/dashboard/seat-selection-dialog';
 
+const BUSES_STORAGE_KEY = 'fleetwise-buses';
+
 export default function PassengerBusesPage() {
-    const [buses, setBuses] = useState<Bus[]>(initialBuses);
+    const [buses, setBuses] = useState<Bus[]>([]);
     const [searchTerm, setSearchTerm] = useState('');
     const [selectedBus, setSelectedBus] = useState<Bus | null>(null);
+
+    const loadBuses = useCallback(() => {
+        try {
+            const storedBuses = localStorage.getItem(BUSES_STORAGE_KEY);
+            if (storedBuses) {
+                setBuses(JSON.parse(storedBuses));
+            } else {
+                setBuses(initialBuses);
+            }
+        } catch (e) {
+            console.error("Failed to load buses from localStorage", e);
+            setBuses(initialBuses);
+        }
+    }, []);
+
+    useEffect(() => {
+        loadBuses();
+
+        const handleStorageChange = (event: StorageEvent) => {
+            if (event.key === BUSES_STORAGE_KEY) {
+                loadBuses();
+            }
+        };
+
+        window.addEventListener('storage', handleStorageChange);
+
+        return () => {
+            window.removeEventListener('storage', handleStorageChange);
+        };
+    }, [loadBuses]);
 
     const getRouteName = (routeId: string) => {
         return allRoutes.find(r => r.id === routeId)?.name || 'N/A';

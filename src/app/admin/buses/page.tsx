@@ -6,8 +6,8 @@ import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { MoreHorizontal, PlusCircle } from "lucide-react";
-import { buses as initialBuses, routes as initialRoutes, users as initialUsers, stops as initialStops } from "@/lib/data";
-import type { Bus, Route, User, Stop } from "@/lib/types";
+import { buses as initialBuses, routes as initialRoutes, users as initialUsers } from "@/lib/data";
+import type { Bus, Route, User } from "@/lib/types";
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -31,7 +31,12 @@ export default function BusesPage() {
   useEffect(() => {
     try {
       const storedBuses = localStorage.getItem(BUSES_STORAGE_KEY);
-      setBuses(storedBuses ? JSON.parse(storedBuses) : initialBuses);
+      if (storedBuses) {
+        setBuses(JSON.parse(storedBuses));
+      } else {
+        localStorage.setItem(BUSES_STORAGE_KEY, JSON.stringify(initialBuses));
+        setBuses(initialBuses);
+      }
 
       const storedRoutes = localStorage.getItem(ROUTES_STORAGE_KEY);
       setRoutes(storedRoutes ? JSON.parse(storedRoutes) : initialRoutes);
@@ -51,19 +56,20 @@ export default function BusesPage() {
     setBuses(newBuses);
     try {
       localStorage.setItem(BUSES_STORAGE_KEY, JSON.stringify(newBuses));
-      window.dispatchEvent(new StorageEvent('storage', { key: BUSES_STORAGE_KEY }));
+      window.dispatchEvent(new StorageEvent('storage', { key: BUSES_STORAGE_KEY, newValue: JSON.stringify(newBuses) }));
     } catch(e) {
       console.error("Failed to save buses to localStorage", e);
     }
   }
 
-  const handleAddBus = (newBusData: Omit<Bus, 'id' | 'location' | 'seatStatus' | 'seats'>) => {
+  const handleAddBus = (newBusData: { name: string; routeId: string; numberOfSeats: number }) => {
     const newBus: Bus = {
       id: `bus-${Date.now()}`,
-      ...newBusData,
+      name: newBusData.name,
+      routeId: newBusData.routeId,
       location: { lat: 34.0522, lng: -118.2437 }, // Default location
-      seatStatus: { total: 40, occupied: 0 },
-      seats: Array.from({ length: 40 }, (_, i) => ({ id: `seat-${i + 1}`, number: `S${i + 1}`, status: 'available' })),
+      seatStatus: { total: newBusData.numberOfSeats, occupied: 0 },
+      seats: Array.from({ length: newBusData.numberOfSeats }, (_, i) => ({ id: `seat-${i + 1}`, number: `S${i + 1}`, status: 'available' })),
     };
     updateBuses([...buses, newBus]);
   };
@@ -77,7 +83,7 @@ export default function BusesPage() {
     return users.find(u => u.id === driverId)?.name || 'Unknown';
   };
 
-  const drivers = users.filter(u => u.role === 'passenger'); // In this demo, passengers can be drivers.
+  const drivers = users.filter(u => u.role === 'driver');
 
   return (
     <>
@@ -151,7 +157,6 @@ export default function BusesPage() {
         setIsOpen={setIsDialogOpen}
         onAddBus={handleAddBus}
         routes={routes}
-        drivers={drivers}
       />
     </>
   );
