@@ -1,11 +1,11 @@
 import { User, Bus, Stop, Route, Seat } from './types';
 
 export const users: User[] = [
-  { id: '1', name: 'Admin User', email: 'admin@fleetwise.ai', role: 'admin', avatarUrl: 'https://picsum.photos/seed/1/200' },
-  { id: '2', name: 'Passenger User', email: 'passenger@fleetwise.ai', role: 'passenger', avatarUrl: 'https://picsum.photos/seed/2/200' },
-  { id: '3', name: 'Driver User', email: 'driver@fleetwise.ai', role: 'driver', avatarUrl: 'https://picsum.photos/seed/3/200' },
-  { id: '4', name: 'Alice Johnson', email: 'alice@example.com', role: 'passenger', avatarUrl: 'https://picsum.photos/seed/4/200' },
-  { id: '5', name: 'Bob Williams', email: 'bob@example.com', role: 'driver', avatarUrl: 'https://picsum.photos/seed/5/200' },
+  { id: '1', name: 'Admin User', email: 'admin@fleetwise.ai', password: 'adminpassword', role: 'admin', avatarUrl: 'https://picsum.photos/seed/1/200' },
+  { id: '2', name: 'Passenger User', email: 'passenger@fleetwise.ai', password: 'passengerpassword', role: 'passenger', avatarUrl: 'https://picsum.photos/seed/2/200' },
+  { id: '3', name: 'Driver User', email: 'driver@fleetwise.ai', password: 'driverpassword', role: 'driver', avatarUrl: 'https://picsum.photos/seed/3/200' },
+  { id: '4', name: 'Alice Johnson', email: 'alice@example.com', password: 'password123', role: 'passenger', avatarUrl: 'https://picsum.photos/seed/4/200' },
+  { id: '5', name: 'Bob Williams', email: 'bob@example.com', password: 'password123', role: 'driver', avatarUrl: 'https://picsum.photos/seed/5/200' },
 ];
 
 export const stops: Stop[] = [

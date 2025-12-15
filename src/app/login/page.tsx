@@ -13,10 +13,12 @@ import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert';
 import { AlertCircle } from 'lucide-react';
 import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage } from '@/components/ui/form';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
+import { Input } from '@/components/ui/input';
 import { users } from '@/lib/data';
 
 const loginSchema = z.object({
   email: z.string().email({ message: 'Please select a profile.' }),
+  password: z.string().min(1, 'Password is required.'),
 });
 
 type LoginSchema = z.infer<typeof loginSchema>;
@@ -29,6 +31,7 @@ export default function LoginPage() {
     resolver: zodResolver(loginSchema),
     defaultValues: {
       email: '',
+      password: '',
     }
   });
 
@@ -41,9 +44,9 @@ export default function LoginPage() {
     setError(null);
     return new Promise(resolve => {
       setTimeout(() => {
-        const success = login(data.email);
+        const success = login(data.email, data.password);
         if (!success) {
-          setError('Could not log in with the selected profile.');
+          setError('Invalid profile or password.');
         }
         resolve();
       }, 1000);
@@ -58,7 +61,7 @@ export default function LoginPage() {
             <Logo />
           </div>
           <CardTitle className="text-2xl font-headline">Welcome Back</CardTitle>
-          <CardDescription>Select a profile to log in to your account</CardDescription>
+          <CardDescription>Select a profile and enter the password to log in.</CardDescription>
         </CardHeader>
         <CardContent>
           <Form {...form}>
@@ -86,6 +89,20 @@ export default function LoginPage() {
                         ))}
                       </SelectContent>
                     </Select>
+                    <FormMessage />
+                  </FormItem>
+                )}
+              />
+
+              <FormField
+                control={form.control}
+                name="password"
+                render={({ field }) => (
+                  <FormItem>
+                    <FormLabel>Password</FormLabel>
+                    <FormControl>
+                      <Input type="password" placeholder="Enter password" {...field} />
+                    </FormControl>
                     <FormMessage />
                   </FormItem>
                 )}

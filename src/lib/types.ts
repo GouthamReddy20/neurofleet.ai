@@ -2,6 +2,7 @@ export type User = {
   id: string;
   name: string;
   email: string;
+  password?: string;
   role: 'admin' | 'passenger' | 'driver';
   avatarUrl?: string;
 };

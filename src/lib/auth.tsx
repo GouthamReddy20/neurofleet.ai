@@ -8,7 +8,7 @@ import { Skeleton } from '@/components/ui/skeleton';
 
 interface AuthContextType {
   user: User | null;
-  login: (email: string) => boolean;
+  login: (email: string, password?: string) => boolean;
   logout: () => void;
   updateUser: (newDetails: Partial<User>) => void;
   loading: boolean;
@@ -67,9 +67,9 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   }, [user, loading, pathname, router]);
 
 
-  const login = (email: string): boolean => {
+  const login = (email: string, password?: string): boolean => {
     const foundUser = users.find(u => u.email.toLowerCase() === email.toLowerCase());
-    if (foundUser) {
+    if (foundUser && foundUser.password === password) {
       setUser(foundUser);
       localStorage.setItem('fleetwise-user', JSON.stringify(foundUser));
       if (foundUser.role === 'admin') {
