@@ -1,12 +1,12 @@
 'use client';
 
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { MoreHorizontal, PlusCircle } from "lucide-react";
-import { routes, stops } from "@/lib/data";
-import type { Route, Stop } from "@/lib/types";
+import { routes as initialRoutes, stops } from "@/lib/data";
+import type { Route } from "@/lib/types";
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -15,32 +15,47 @@ import {
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
 import { AddRouteDialog } from '@/components/admin/add-route-dialog';
-import { addAlert } from '@/lib/alert-manager';
 import { useAuth } from '@/lib/auth';
 
+const ROUTES_STORAGE_KEY = 'fleetwise-routes';
 
 export default function RoutesPage() {
   const { user } = useAuth();
+  const [routes, setRoutes] = useState<Route[]>([]);
   const [isDialogOpen, setIsDialogOpen] = useState(false);
-  const [, setForceUpdate] = useState(0);
+
+  useEffect(() => {
+    // Load routes from localStorage or initialize with initialData
+    try {
+      const storedRoutes = localStorage.getItem(ROUTES_STORAGE_KEY);
+      if (storedRoutes) {
+        setRoutes(JSON.parse(storedRoutes));
+      } else {
+        localStorage.setItem(ROUTES_STORAGE_KEY, JSON.stringify(initialRoutes));
+        setRoutes(initialRoutes);
+      }
+    } catch (e) {
+      console.error("Failed to access routes from localStorage", e);
+      setRoutes(initialRoutes);
+    }
+  }, []);
+
+  const updateRoutes = (newRoutes: Route[]) => {
+    setRoutes(newRoutes);
+    try {
+      localStorage.setItem(ROUTES_STORAGE_KEY, JSON.stringify(newRoutes));
+    } catch(e) {
+      console.error("Failed to save routes to localStorage", e);
+    }
+  }
 
   const handleAddRoute = (newRoute: Omit<Route, 'id'>) => {
     const routeWithId: Route = {
       ...newRoute,
-      id: `route-${Math.floor(Math.random() * 1000)}`,
+      id: `route-${Date.now()}`,
     };
-    routes.push(routeWithId);
-    
-    // Admin adding a route should probably alert all users, not just themselves.
-    // This is a simplification. In a real app, this would be a system-wide notification.
-    if(user) {
-        addAlert(user.id, {
-            type: 'new_route',
-            message: `Admin added a new route: ${newRoute.name}.`
-        });
-    }
-
-    setForceUpdate(n => n + 1); // Trigger a re-render
+    const updatedRoutes = [...routes, routeWithId];
+    updateRoutes(updatedRoutes);
   };
 
   const getStopName = (stopId: string) => {

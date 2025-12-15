@@ -1,19 +1,53 @@
 'use client';
 
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useCallback } from 'react';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card"
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { Button } from "@/components/ui/button";
 import { Star, MinusCircle } from "lucide-react";
-import { routes as allRoutes, stops, buses, users } from "@/lib/data";
+import { routes as initialRoutes, stops, buses, users } from "@/lib/data";
 import type { Route } from '@/lib/types';
 import { RouteDetailsDialog } from '@/components/dashboard/route-details-dialog';
 import { useAuth } from '@/lib/auth';
 
+const ROUTES_STORAGE_KEY = 'fleetwise-routes';
+
 export default function PassengerRoutesPage() {
     const { user } = useAuth();
+    const [allRoutes, setAllRoutes] = useState<Route[]>([]);
     const [favoriteRouteIds, setFavoriteRouteIds] = useState<string[]>([]);
     const [selectedRoute, setSelectedRoute] = useState<Route | null>(null);
+
+    const loadRoutes = useCallback(() => {
+        try {
+            const storedRoutes = localStorage.getItem(ROUTES_STORAGE_KEY);
+            if (storedRoutes) {
+                setAllRoutes(JSON.parse(storedRoutes));
+            } else {
+                setAllRoutes(initialRoutes);
+            }
+        } catch (e) {
+            console.error("Failed to load routes from localStorage", e);
+            setAllRoutes(initialRoutes);
+        }
+    }, []);
+
+    useEffect(() => {
+        loadRoutes();
+        
+        // Listen for storage changes from other tabs/windows
+        const handleStorageChange = (event: StorageEvent) => {
+            if (event.key === ROUTES_STORAGE_KEY) {
+                loadRoutes();
+            }
+        };
+
+        window.addEventListener('storage', handleStorageChange);
+
+        return () => {
+            window.removeEventListener('storage', handleStorageChange);
+        };
+    }, [loadRoutes]);
 
     useEffect(() => {
         if (!user) return;
