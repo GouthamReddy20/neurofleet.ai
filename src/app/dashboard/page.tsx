@@ -2,37 +2,40 @@
 
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
-import { Star, Bus, Wifi, MapIcon } from "lucide-react";
+import { Star, Bus, Wifi, Ticket } from "lucide-react";
 import { routes, buses } from "@/lib/data";
 import { Button } from "@/components/ui/button";
 
 export default function DashboardPage() {
+
+    const stats = [
+        { title: "Active Tickets", value: "1", icon: Ticket },
+        { title: "Favorite Routes", value: "2", icon: Star },
+        { title: "Buses Nearby", value: "3", icon: Bus },
+    ]
+
     return (
         <main className="flex-1 p-4 md:p-6 lg:p-8">
-            <div className="grid gap-6 grid-cols-1 lg:grid-cols-3 h-full">
-                <div className="lg:col-span-2 space-y-6">
-                     <Card>
-                        <CardHeader>
-                            <CardTitle>Dashboard</CardTitle>
-                            <CardDescription>Welcome to your FleetWise AI dashboard.</CardDescription>
-                        </CardHeader>
-                        <CardContent>
-                           <div className="flex h-full min-h-96 items-center justify-center rounded-lg border-2 border-dashed border-muted-foreground/20 bg-secondary/50 text-center">
-                                <div className="p-4">
-                                     <MapIcon className="mx-auto h-12 w-12 text-muted-foreground" />
-                                     <h3 className="mt-4 text-lg font-semibold">Live Map Feature Coming Soon</h3>
-                                     <p className="mt-2 text-sm text-muted-foreground">
-                                       Real-time bus tracking will be available here.
-                                     </p>
-                                </div>
-                           </div>
-                        </CardContent>
-                    </Card>
+            <div className="space-y-6">
+                <h1 className="text-3xl font-bold font-headline">Dashboard</h1>
+                 <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-3">
+                    {stats.map((stat) => (
+                        <Card key={stat.title}>
+                            <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
+                                <CardTitle className="text-sm font-medium">{stat.title}</CardTitle>
+                                <stat.icon className="h-4 w-4 text-muted-foreground" />
+                            </CardHeader>
+                            <CardContent>
+                                <div className="text-2xl font-bold">{stat.value}</div>
+                            </CardContent>
+                        </Card>
+                    ))}
                 </div>
-                <div className="space-y-6">
+
+                <div className="grid grid-cols-1 gap-6 lg:grid-cols-2">
                     <Card>
                         <CardHeader>
-                            <CardTitle className="flex items-center gap-2"><Star className="text-primary"/> My Favorite Routes</CardTitle>
+                            <CardTitle className="flex items-center gap-2">My Favorite Routes</CardTitle>
                         </CardHeader>
                         <CardContent>
                         <ul className="space-y-2">
@@ -49,7 +52,7 @@ export default function DashboardPage() {
                     </Card>
                     <Card>
                         <CardHeader>
-                            <CardTitle className="flex items-center gap-2"><Bus className="text-primary" /> Real-time Bus Status</CardTitle>
+                            <CardTitle className="flex items-center gap-2">Real-time Bus Status</CardTitle>
                         </CardHeader>
                         <CardContent>
                             <Table>
