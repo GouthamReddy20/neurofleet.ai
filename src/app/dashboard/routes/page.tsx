@@ -4,12 +4,13 @@ import { useState } from 'react';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card"
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { Button } from "@/components/ui/button";
-import { Star, PlusCircle, MinusCircle, Eye } from "lucide-react";
-import { routes, stops, buses } from "@/lib/data";
+import { Star, MinusCircle } from "lucide-react";
+import { routes as initialRoutes, stops, buses } from "@/lib/data";
 import type { Route } from '@/lib/types';
 import { RouteDetailsDialog } from '@/components/dashboard/route-details-dialog';
 
 export default function PassengerRoutesPage() {
+    const [allRoutes, setAllRoutes] = useState<Route[]>(initialRoutes);
     const [favoriteRouteIds, setFavoriteRouteIds] = useState<string[]>(['route-1']);
     const [selectedRoute, setSelectedRoute] = useState<Route | null>(null);
 
@@ -27,7 +28,7 @@ export default function PassengerRoutesPage() {
         );
     };
 
-    const favoriteRoutes = routes.filter(route => isFavorite(route.id));
+    const favoriteRoutes = allRoutes.filter(route => isFavorite(route.id));
 
     return (
         <>
@@ -89,7 +90,7 @@ export default function PassengerRoutesPage() {
                                     </TableRow>
                                 </TableHeader>
                                 <TableBody>
-                                    {routes.map((route) => (
+                                    {allRoutes.map((route) => (
                                         <TableRow key={route.id} className="cursor-pointer" onClick={() => setSelectedRoute(route)}>
                                             <TableCell className="font-medium">{route.name}</TableCell>
                                             <TableCell className="max-w-xs truncate">{route.stops.map(getStopName).join(' → ')}</TableCell>
