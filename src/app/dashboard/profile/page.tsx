@@ -1,6 +1,6 @@
 'use client';
 
-import { useRef } from 'react';
+import { useRef, useState } from 'react';
 import { useAuth } from '@/lib/auth';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
@@ -14,7 +14,7 @@ import { z } from 'zod';
 import { useToast } from '@/hooks/use-toast';
 import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage } from '@/components/ui/form';
 import { addAlert } from '@/lib/alert-manager';
-import { Camera } from 'lucide-react';
+import { Camera, Eye, EyeOff } from 'lucide-react';
 
 const profileSchema = z.object({
     name: z.string().min(2, 'Name must be at least 2 characters.'),
@@ -36,10 +36,11 @@ export default function ProfilePage() {
     const { user, updateUser } = useAuth();
     const { toast } = useToast();
     const fileInputRef = useRef<HTMLInputElement>(null);
+    const [showPassword, setShowPassword] = useState(false);
 
     const profileForm = useForm<ProfileFormValues>({
         resolver: zodResolver(profileSchema),
-        defaultValues: {
+        values: { // Use `values` to ensure form is re-populated if user changes
             name: user?.name || '',
         },
     });
@@ -68,7 +69,17 @@ export default function ProfilePage() {
 
     const onPasswordSubmit = (data: PasswordFormValues) => {
         if (!user) return;
-        console.log("Password change submitted", data); // This is a mock action
+        
+        // In a real app, you'd verify the current password against a hash.
+        if (data.currentPassword !== user.password) {
+            passwordForm.setError("currentPassword", {
+                type: "manual",
+                message: "Incorrect current password.",
+            });
+            return;
+        }
+
+        updateUser({ password: data.newPassword });
         passwordForm.reset();
         addAlert(user.id, {
             type: 'password_changed',
@@ -199,9 +210,20 @@ export default function ProfilePage() {
                                     render={({ field }) => (
                                         <FormItem>
                                             <FormLabel>Current Password</FormLabel>
-                                            <FormControl>
-                                                <Input type="password" {...field} />
-                                            </FormControl>
+                                            <div className="relative">
+                                                <FormControl>
+                                                    <Input type={showPassword ? 'text' : 'password'} {...field} />
+                                                </FormControl>
+                                                <Button 
+                                                    type="button"
+                                                    variant="ghost" 
+                                                    size="icon" 
+                                                    className="absolute right-1 top-1/2 -translate-y-1/2 h-7 w-7"
+                                                    onClick={() => setShowPassword(!showPassword)}
+                                                >
+                                                    {showPassword ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
+                                                </Button>
+                                            </div>
                                             <FormMessage />
                                         </FormItem>
                                     )}

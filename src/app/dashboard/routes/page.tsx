@@ -1,6 +1,6 @@
 'use client';
 
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card"
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { Button } from "@/components/ui/button";
@@ -8,10 +8,28 @@ import { Star, MinusCircle } from "lucide-react";
 import { routes as allRoutes, stops, buses, users } from "@/lib/data";
 import type { Route } from '@/lib/types';
 import { RouteDetailsDialog } from '@/components/dashboard/route-details-dialog';
+import { useAuth } from '@/lib/auth';
 
 export default function PassengerRoutesPage() {
-    const [favoriteRouteIds, setFavoriteRouteIds] = useState<string[]>(['route-1']);
+    const { user } = useAuth();
+    const [favoriteRouteIds, setFavoriteRouteIds] = useState<string[]>([]);
     const [selectedRoute, setSelectedRoute] = useState<Route | null>(null);
+
+    useEffect(() => {
+        if (!user) return;
+        const storageKey = `fleetwise-favorites-${user.id}`;
+        try {
+            const storedFavorites = localStorage.getItem(storageKey);
+            if (storedFavorites) {
+                setFavoriteRouteIds(JSON.parse(storedFavorites));
+            } else {
+                setFavoriteRouteIds([]); // No favorites for new user
+            }
+        } catch (e) {
+            console.error("Failed to parse favorites from localStorage", e);
+            setFavoriteRouteIds([]);
+        }
+    }, [user]);
 
     const getStopName = (stopId: string) => {
         return stops.find(s => s.id === stopId)?.name || 'Unknown Stop';
@@ -20,11 +38,16 @@ export default function PassengerRoutesPage() {
     const isFavorite = (routeId: string) => favoriteRouteIds.includes(routeId);
 
     const toggleFavorite = (routeId: string) => {
-        setFavoriteRouteIds(prev =>
-            isFavorite(routeId)
-                ? prev.filter(id => id !== routeId)
-                : [...prev, routeId]
-        );
+        const newFavorites = isFavorite(routeId)
+            ? favoriteRouteIds.filter(id => id !== routeId)
+            : [...favoriteRouteIds, routeId];
+        
+        setFavoriteRouteIds(newFavorites);
+
+        if (user) {
+            const storageKey = `fleetwise-favorites-${user.id}`;
+            localStorage.setItem(storageKey, JSON.stringify(newFavorites));
+        }
     };
 
     const favoriteRoutes = allRoutes.filter(route => isFavorite(route.id));
