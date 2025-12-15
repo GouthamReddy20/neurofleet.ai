@@ -1,15 +1,16 @@
 'use client';
 
-import { useState } from 'react';
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card"
-import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
+import { useState, useMemo } from 'react';
+import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle } from "@/components/ui/card"
 import { Progress } from "@/components/ui/progress";
 import { buses as initialBuses, routes as allRoutes, users as allUsers } from "@/lib/data";
-import type { Bus, Route, User } from '@/lib/types';
-import { Wifi, UserCircle } from 'lucide-react';
+import type { Bus } from '@/lib/types';
+import { Wifi, UserCircle, Search, Route } from 'lucide-react';
+import { Input } from '@/components/ui/input';
 
 export default function PassengerBusesPage() {
     const [buses, setBuses] = useState<Bus[]>(initialBuses);
+    const [searchTerm, setSearchTerm] = useState('');
 
     const getRouteName = (routeId: string) => {
         return allRoutes.find(r => r.id === routeId)?.name || 'N/A';
@@ -20,6 +21,21 @@ export default function PassengerBusesPage() {
         return allUsers.find(u => u.id === driverId)?.name || 'Unknown';
     };
 
+    const filteredBuses = useMemo(() => {
+        if (!searchTerm) return buses;
+
+        const lowercasedFilter = searchTerm.toLowerCase();
+        return buses.filter(bus => {
+            const routeName = getRouteName(bus.routeId).toLowerCase();
+            const driverName = getDriverName(bus.driverId).toLowerCase();
+            return (
+                bus.name.toLowerCase().includes(lowercasedFilter) ||
+                routeName.includes(lowercasedFilter) ||
+                driverName.includes(lowercasedFilter)
+            );
+        });
+    }, [searchTerm, buses]);
+
     return (
         <main className="flex-1 p-4 md:p-6 lg:p-8">
             <div className="space-y-6">
@@ -27,48 +43,62 @@ export default function PassengerBusesPage() {
                     <h1 className="text-3xl font-bold font-headline">Buses</h1>
                     <p className="text-muted-foreground">View real-time status and details for all active buses.</p>
                 </div>
-                <Card>
-                    <CardHeader>
-                        <CardTitle>All Buses</CardTitle>
-                        <CardDescription>A list of all buses currently in service.</CardDescription>
-                    </CardHeader>
-                    <CardContent>
-                        <Table>
-                            <TableHeader>
-                                <TableRow>
-                                    <TableHead>Bus</TableHead>
-                                    <TableHead>Route</TableHead>
-                                    <TableHead>Driver</TableHead>
-                                    <TableHead>Seat Availability</TableHead>
-                                    <TableHead>Status</TableHead>
-                                </TableRow>
-                            </TableHeader>
-                            <TableBody>
-                                {buses.map((bus) => (
-                                    <TableRow key={bus.id}>
-                                        <TableCell className="font-medium">{bus.name}</TableCell>
-                                        <TableCell>{getRouteName(bus.routeId)}</TableCell>
-                                        <TableCell>
-                                            <div className="flex items-center gap-2">
-                                                <UserCircle className="h-4 w-4 text-muted-foreground" />
-                                                {getDriverName(bus.driverId)}
-                                            </div>
-                                        </TableCell>
-                                        <TableCell>
-                                            <div className="flex items-center gap-2">
-                                                <Progress value={(bus.seatStatus.occupied / bus.seatStatus.total) * 100} className="w-24 h-2" />
-                                                <span className="text-xs text-muted-foreground">{bus.seatStatus.occupied}/{bus.seatStatus.total}</span>
-                                            </div>
-                                        </TableCell>
-                                        <TableCell className="flex items-center gap-2 text-green-500">
+
+                <div className="relative">
+                    <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-5 w-5 text-muted-foreground" />
+                    <Input
+                        type="search"
+                        placeholder="Search by bus, route, or driver..."
+                        className="w-full pl-10"
+                        value={searchTerm}
+                        onChange={(e) => setSearchTerm(e.target.value)}
+                    />
+                </div>
+
+                {filteredBuses.length > 0 ? (
+                    <div className="grid gap-6 md:grid-cols-2 lg:grid-cols-3">
+                        {filteredBuses.map((bus) => (
+                            <Card key={bus.id}>
+                                <CardHeader>
+                                    <CardTitle className="flex items-center justify-between">
+                                        <span>{bus.name}</span>
+                                        <div className="flex items-center gap-2 text-sm font-medium text-green-500">
                                             <Wifi className="h-4 w-4" /> On Time
-                                        </TableCell>
-                                    </TableRow>
-                                ))}
-                            </TableBody>
-                        </Table>
-                    </CardContent>
-                </Card>
+                                        </div>
+                                    </CardTitle>
+                                    <CardDescription className="flex items-center gap-2 pt-1">
+                                        <Route className="h-4 w-4" /> {getRouteName(bus.routeId)}
+                                    </CardDescription>
+                                </CardHeader>
+                                <CardContent className="space-y-4">
+                                    <div>
+                                        <div className="flex justify-between text-sm text-muted-foreground mb-1">
+                                            <span>Seat Availability</span>
+                                            <span>{bus.seatStatus.occupied}/{bus.seatStatus.total}</span>
+                                        </div>
+                                        <Progress value={(bus.seatStatus.occupied / bus.seatStatus.total) * 100} className="h-2" />
+                                    </div>
+                                </CardContent>
+                                <CardFooter>
+                                     <div className="flex items-center gap-2 text-sm text-muted-foreground">
+                                        <UserCircle className="h-5 w-5" />
+                                        <span className="font-medium">{getDriverName(bus.driverId)}</span>
+                                     </div>
+                                </CardFooter>
+                            </Card>
+                        ))}
+                    </div>
+                ) : (
+                    <Card className="mt-8">
+                        <CardContent className="py-12 flex flex-col items-center justify-center text-center">
+                             <Search className="w-16 h-16 text-muted-foreground/50" />
+                             <h3 className="mt-4 text-lg font-semibold">No Buses Found</h3>
+                             <p className="mt-2 text-sm text-muted-foreground">
+                                Try adjusting your search term.
+                             </p>
+                        </CardContent>
+                    </Card>
+                )}
             </div>
         </main>
     )
