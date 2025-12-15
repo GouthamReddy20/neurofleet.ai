@@ -5,6 +5,7 @@ import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@
 import { Star, Bus, Wifi, Ticket } from "lucide-react";
 import { routes, buses } from "@/lib/data";
 import { Button } from "@/components/ui/button";
+import Link from "next/link";
 
 export default function DashboardPage() {
 
@@ -41,11 +42,15 @@ export default function DashboardPage() {
                         <ul className="space-y-2">
                             <li className="flex justify-between items-center">
                                 <span>{routes[0].name}</span>
-                                <Button variant="outline" size="sm">View</Button>
+                                <Button variant="outline" size="sm" asChild>
+                                    <Link href="/dashboard/routes">View</Link>
+                                </Button>
                             </li>
                                 <li className="flex justify-between items-center">
                                 <span>{routes[1].name}</span>
-                                <Button variant="outline" size="sm">View</Button>
+                                <Button variant="outline" size="sm" asChild>
+                                     <Link href="/dashboard/routes">View</Link>
+                                </Button>
                             </li>
                         </ul>
                         </CardContent>
