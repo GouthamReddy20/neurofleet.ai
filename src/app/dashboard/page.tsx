@@ -5,13 +5,14 @@ import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@
 import { MapIcon, Star, Bus, Wifi } from "lucide-react";
 import { routes, buses } from "@/lib/data";
 import { Button } from "@/components/ui/button";
+import { BusMap } from "@/components/dashboard/map";
 
 export default function DashboardPage() {
     const apiKey = process.env.NEXT_PUBLIC_GOOGLE_MAPS_API_KEY;
 
-    if (!apiKey || apiKey === "YOUR_API_KEY_HERE" || apiKey === "") {
+    if (!apiKey || apiKey === "YOUR_API_KEY_HERE" || apiKey === "AIza...") {
         return (
-            <main className="flex-1 flex items-center justify-center p-4 md:p-6 lg:p-8">
+            <div className="w-full h-full flex items-center justify-center">
                 <Card className="w-full max-w-md text-center">
                     <CardHeader>
                         <div className="mx-auto bg-muted rounded-full p-3 w-fit">
@@ -31,25 +32,20 @@ export default function DashboardPage() {
                         </p>
                     </CardContent>
                 </Card>
-            </main>
+            </div>
         )
     }
-
-    // This part will only be rendered if a valid API key is present.
-    // In a real scenario with a key, you would render the <BusMap /> component here.
+    
     return (
-      <main className="flex-1 p-4 md:p-6 lg:p-8 grid gap-6 grid-cols-1 lg:grid-cols-3">
-        <div className="lg:col-span-2">
-             <Card>
+      <div className="grid gap-6 grid-cols-1 lg:grid-cols-3 h-full">
+        <div className="lg:col-span-2 h-[calc(100vh-10rem)]">
+             <Card className="h-full">
                 <CardHeader>
-                    <CardTitle>Live Map Placeholder</CardTitle>
-                    <CardDescription>The interactive map would be displayed here.</CardDescription>
+                    <CardTitle>Live Map</CardTitle>
+                    <CardDescription>Real-time location of all active buses.</CardDescription>
                 </CardHeader>
-                <CardContent className="h-[60vh] flex items-center justify-center bg-secondary rounded-b-lg">
-                    <div className="text-center">
-                        <MapIcon className="h-16 w-16 mx-auto text-muted-foreground" />
-                        <p className="mt-4 text-muted-foreground">Live bus tracking map is active.</p>
-                    </div>
+                <CardContent className="h-full pb-6">
+                    <BusMap />
                 </CardContent>
             </Card>
         </div>
@@ -98,6 +94,6 @@ export default function DashboardPage() {
                 </CardContent>
             </Card>
         </div>
-      </main>
+      </div>
     );
 }
