@@ -37,7 +37,7 @@ export default function DashboardLayout({
   children: React.ReactNode
 }) {
   const pathname = usePathname();
-  const { logout } = useAuth();
+  const { user, logout } = useAuth();
 
   return (
     <SidebarProvider>
@@ -91,7 +91,9 @@ export default function DashboardLayout({
       <div className="flex flex-1 flex-col">
         <header className="flex h-14 items-center gap-4 border-b bg-card px-6">
             <SidebarTrigger />
-            <h1 className="flex-1 text-lg font-semibold tracking-tight font-headline">Passenger Dashboard</h1>
+            <h1 className="flex-1 text-lg font-semibold tracking-tight font-headline">
+              {user ? `${user.name}'s Dashboard` : 'Passenger Dashboard'}
+            </h1>
             <UserNav />
         </header>
         <main className="flex-1 overflow-y-auto">
