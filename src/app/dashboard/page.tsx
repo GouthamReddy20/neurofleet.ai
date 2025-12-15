@@ -85,7 +85,7 @@ export default function DashboardPage() {
                         <Card>
                             <CardHeader>
                                 <CardTitle className="flex items-center gap-2"><Bus className="text-primary" /> Real-time Bus Status</CardTitle>
-                            </Header>
+                            </CardHeader>
                             <CardContent>
                                 <Table>
                                     <TableHeader>
@@ -112,4 +112,3 @@ export default function DashboardPage() {
             )}
         </main>
     );
-}
