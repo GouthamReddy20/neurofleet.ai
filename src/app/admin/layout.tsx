@@ -9,12 +9,14 @@ import {
   SidebarMenuItem,
   SidebarMenuButton,
   SidebarTrigger,
-  SidebarGroup
+  SidebarGroup,
+  SidebarSeparator,
 } from '@/components/ui/sidebar';
 import { Logo } from '@/components/logo';
-import { Home, Users, Map, Route, BarChart, Sparkles, User } from 'lucide-react';
+import { Home, Users, Map, Route, BarChart, Sparkles, User, LogOut } from 'lucide-react';
 import { usePathname } from 'next/navigation';
 import { UserNav } from '@/components/user-nav';
+import { useAuth } from '@/lib/auth';
 
 const menuItems = [
     { href: '/admin', label: 'Dashboard', icon: Home },
@@ -24,7 +26,6 @@ const menuItems = [
     { href: '/admin/users', label: 'Users', icon: Users },
     { href: '/admin/optimization', label: 'AI Optimization', icon: Sparkles },
     { href: '/admin/reports', label: 'Reports', icon: BarChart },
-    { href: '/admin/profile', label: 'Profile', icon: User },
 ];
 
 
@@ -34,6 +35,7 @@ export default function AdminLayout({
   children: React.ReactNode
 }) {
   const pathname = usePathname();
+  const { logout } = useAuth();
 
   return (
     <SidebarProvider>
@@ -56,6 +58,28 @@ export default function AdminLayout({
                     </SidebarMenuButton>
                 </SidebarMenuItem>
             ))}
+            </SidebarGroup>
+            <SidebarSeparator />
+             <SidebarGroup>
+                 <SidebarMenuItem>
+                      <SidebarMenuButton 
+                          href="/admin/profile"
+                          isActive={pathname === "/admin/profile"}
+                          tooltip="Profile"
+                      >
+                          <User />
+                          <span>Profile</span>
+                      </SidebarMenuButton>
+                  </SidebarMenuItem>
+                 <SidebarMenuItem>
+                      <SidebarMenuButton 
+                          onClick={logout}
+                          tooltip="Log out"
+                      >
+                          <LogOut />
+                          <span>Log out</span>
+                      </SidebarMenuButton>
+                  </SidebarMenuItem>
             </SidebarGroup>
           </SidebarMenu>
         </SidebarContent>

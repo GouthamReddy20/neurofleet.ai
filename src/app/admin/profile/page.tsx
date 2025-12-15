@@ -1,6 +1,6 @@
 'use client';
 
-import { useRef, useState } from 'react';
+import { useRef } from 'react';
 import { useAuth } from '@/lib/auth';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
@@ -14,44 +14,24 @@ import { z } from 'zod';
 import { useToast } from '@/hooks/use-toast';
 import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage } from '@/components/ui/form';
 import { addAlert } from '@/lib/alert-manager';
-import { Camera, Eye, EyeOff } from 'lucide-react';
+import { Camera } from 'lucide-react';
 
 const profileSchema = z.object({
     name: z.string().min(2, 'Name must be at least 2 characters.'),
 });
 
-const passwordSchema = z.object({
-    currentPassword: z.string().min(1, 'Current password is required.'),
-    newPassword: z.string().min(6, 'New password must be at least 6 characters.'),
-    confirmPassword: z.string(),
-}).refine(data => data.newPassword === data.confirmPassword, {
-    message: "New passwords don't match",
-    path: ["confirmPassword"],
-});
-
 type ProfileFormValues = z.infer<typeof profileSchema>;
-type PasswordFormValues = z.infer<typeof passwordSchema>;
 
 export default function ProfilePage() {
     const { user, updateUser } = useAuth();
     const { toast } = useToast();
     const fileInputRef = useRef<HTMLInputElement>(null);
-    const [showPassword, setShowPassword] = useState(false);
 
     const profileForm = useForm<ProfileFormValues>({
         resolver: zodResolver(profileSchema),
         values: { // Use `values` to ensure form is re-populated if user changes
             name: user?.name || '',
         },
-    });
-
-    const passwordForm = useForm<PasswordFormValues>({
-        resolver: zodResolver(passwordSchema),
-        defaultValues: {
-            currentPassword: '',
-            newPassword: '',
-            confirmPassword: '',
-        }
     });
 
     const onProfileSubmit = (data: ProfileFormValues) => {
@@ -67,30 +47,6 @@ export default function ProfilePage() {
         });
     };
 
-    const onPasswordSubmit = (data: PasswordFormValues) => {
-        if (!user) return;
-        
-        // In a real app, you'd verify the current password against a hash.
-        if (data.currentPassword !== user.password) {
-            passwordForm.setError("currentPassword", {
-                type: "manual",
-                message: "Incorrect current password.",
-            });
-            return;
-        }
-
-        updateUser({ password: data.newPassword });
-        passwordForm.reset();
-        addAlert(user.id, {
-            type: 'password_changed',
-            message: 'Your password has been changed.',
-        });
-        toast({
-            title: "Password Changed",
-            description: "Your password has been successfully updated.",
-        });
-    };
-    
     const handleAvatarClick = () => {
         fileInputRef.current?.click();
     };
@@ -126,7 +82,7 @@ export default function ProfilePage() {
     }
 
     return (
-        <div className="p-4 md:p-6 lg:p-8 space-y-8">
+        <div className="space-y-8">
             <div>
                 <h1 className="text-3xl font-bold font-headline">My Profile</h1>
                 <p className="text-muted-foreground">View and manage your account details.</p>
@@ -190,72 +146,6 @@ export default function ProfilePage() {
                                 </div>
                                 <Button type="submit" disabled={profileForm.formState.isSubmitting}>
                                     {profileForm.formState.isSubmitting ? 'Updating...' : 'Update Profile'}
-                                </Button>
-                            </CardContent>
-                        </form>
-                    </Form>
-                </Card>
-
-                <Card>
-                     <Form {...passwordForm}>
-                        <form onSubmit={passwordForm.handleSubmit(onPasswordSubmit)}>
-                            <CardHeader>
-                                <CardTitle>Change Password</CardTitle>
-                                <CardDescription>For security, choose a strong new password.</CardDescription>
-                            </CardHeader>
-                            <CardContent className="space-y-4">
-                                <FormField
-                                    control={passwordForm.control}
-                                    name="currentPassword"
-                                    render={({ field }) => (
-                                        <FormItem>
-                                            <FormLabel>Current Password</FormLabel>
-                                            <div className="relative">
-                                                <FormControl>
-                                                    <Input type={showPassword ? 'text' : 'password'} {...field} />
-                                                </FormControl>
-                                                <Button 
-                                                    type="button"
-                                                    variant="ghost" 
-                                                    size="icon" 
-                                                    className="absolute right-1 top-1/2 -translate-y-1/2 h-7 w-7"
-                                                    onClick={() => setShowPassword(!showPassword)}
-                                                >
-                                                    {showPassword ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
-                                                </Button>
-                                            </div>
-                                            <FormMessage />
-                                        </FormItem>
-                                    )}
-                                />
-                                 <FormField
-                                    control={passwordForm.control}
-                                    name="newPassword"
-                                    render={({ field }) => (
-                                        <FormItem>
-                                            <FormLabel>New Password</FormLabel>
-                                            <FormControl>
-                                                <Input type="password" {...field} />
-                                            </FormControl>
-                                            <FormMessage />
-                                        </FormItem>
-                                    )}
-                                />
-                                <FormField
-                                    control={passwordForm.control}
-                                    name="confirmPassword"
-                                    render={({ field }) => (
-                                        <FormItem>
-                                            <FormLabel>Confirm New Password</FormLabel>
-                                            <FormControl>
-                                                <Input type="password" {...field} />
-                                            </FormControl>
-                                            <FormMessage />
-                                        </FormItem>
-                                    )}
-                                />
-                                <Button type="submit" disabled={passwordForm.formState.isSubmitting}>
-                                    {passwordForm.formState.isSubmitting ? 'Changing...' : 'Change Password'}
                                 </Button>
                             </CardContent>
                         </form>
