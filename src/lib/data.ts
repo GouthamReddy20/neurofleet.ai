@@ -1,4 +1,4 @@
-import { User, Bus, Stop, Route } from './types';
+import { User, Bus, Stop, Route, Seat } from './types';
 
 export const users: User[] = [
   { id: '1', name: 'Admin User', email: 'admin@fleetwise.ai', role: 'admin' },
@@ -23,6 +23,27 @@ export const routes: Route[] = [
   { id: 'route-2', name: 'Scenic Route', stops: ['stop-1', 'stop-6', 'stop-7'] },
 ];
 
+// Helper to generate seats for a bus
+const generateSeats = (total: number, occupied: number): Seat[] => {
+  const seats: Seat[] = [];
+  for (let i = 1; i <= total; i++) {
+    seats.push({
+      id: `seat-${i}`,
+      number: `S${i}`,
+      status: 'available',
+    });
+  }
+  // Mark some seats as booked
+  for (let i = 0; i < occupied; i++) {
+    let randomIndex;
+    do {
+      randomIndex = Math.floor(Math.random() * total);
+    } while (seats[randomIndex].status === 'booked');
+    seats[randomIndex].status = 'booked';
+  }
+  return seats;
+}
+
 export const buses: Bus[] = [
   { 
     id: 'bus-01', 
@@ -30,7 +51,8 @@ export const buses: Bus[] = [
     routeId: 'route-1', 
     driverId: '3',
     location: { lat: 34.053, lng: -118.244 }, 
-    seatStatus: { total: 40, occupied: 25 } 
+    seatStatus: { total: 40, occupied: 25 },
+    seats: generateSeats(40, 25),
   },
   { 
     id: 'bus-02', 
@@ -38,13 +60,15 @@ export const buses: Bus[] = [
     routeId: 'route-1', 
     driverId: '5',
     location: { lat: 34.058, lng: -118.248 }, 
-    seatStatus: { total: 40, occupied: 15 } 
+    seatStatus: { total: 40, occupied: 15 },
+    seats: generateSeats(40, 15),
   },
   { 
     id: 'bus-03',
     name: 'Coastal 301', 
     routeId: 'route-2', 
     location: { lat: 34.015, lng: -118.48 }, 
-    seatStatus: { total: 30, occupied: 28 } 
+    seatStatus: { total: 30, occupied: 28 },
+    seats: generateSeats(30, 28),
   },
 ];

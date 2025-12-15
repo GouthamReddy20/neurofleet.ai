@@ -6,6 +6,12 @@ export type User = {
   avatarUrl?: string;
 };
 
+export type Seat = {
+  id: string;
+  number: string;
+  status: 'available' | 'booked';
+}
+
 export type Bus = {
   id: string;
   name: string;
@@ -19,6 +25,7 @@ export type Bus = {
     total: number;
     occupied: number;
   };
+  seats: Seat[];
 };
 
 export type Stop = {
