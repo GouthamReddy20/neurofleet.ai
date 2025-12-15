@@ -10,15 +10,13 @@ import { useToast } from '@/hooks/use-toast';
 interface SignupData {
   name: string;
   email: string;
-  role: 'passenger' | 'admin';
   password?: string;
-  adminSecretKey?: string;
 }
 
 interface AuthContextType {
   user: User | null;
   login: (email: string, password?: string, role?: 'passenger' | 'admin', adminSecretKey?: string) => boolean;
-  signup: (data: Omit<SignupData, 'role'>) => { success: boolean; error?: string };
+  signup: (data: SignupData) => { success: boolean; error?: string };
   logout: () => void;
   updateUser: (newDetails: Partial<User>) => void;
   loading: boolean;
@@ -40,7 +38,10 @@ export function AuthProvider({ children }: { children: ReactNode }) {
         const parsedUser = JSON.parse(storedUser);
         const userExists = users.find(u => u.id === parsedUser.id);
         if(userExists) {
-          setUser(parsedUser);
+          // Re-sync user data from our 'database' on load, but keep avatar if it was changed
+          const freshUser = {...userExists, avatarUrl: parsedUser.avatarUrl || userExists.avatarUrl};
+          setUser(freshUser);
+          localStorage.setItem('fleetwise-user', JSON.stringify(freshUser));
         } else {
            localStorage.removeItem('fleetwise-user');
         }
@@ -78,17 +79,17 @@ export function AuthProvider({ children }: { children: ReactNode }) {
 
 
   const login = (email: string, password?: string, role?: 'passenger' | 'admin', adminSecretKey?: string): boolean => {
-    const foundUser = users.find(u => u.email.toLowerCase() === email.toLowerCase() && u.role === role);
+    const foundUser = users.find(u => u.email.toLowerCase() === email.toLowerCase());
     
     if (foundUser) {
       if (role === 'admin') {
-        if (adminSecretKey === '123456') {
+        if (foundUser.email === 'admin@nerufleet.com' && adminSecretKey === process.env.NEXT_PUBLIC_ADMIN_SECRET_KEY) {
           setUser(foundUser);
           localStorage.setItem('fleetwise-user', JSON.stringify(foundUser));
           router.push('/admin');
           return true;
         }
-      } else if (foundUser.password === password) {
+      } else if (role === 'passenger' && foundUser.password === password) {
           setUser(foundUser);
           localStorage.setItem('fleetwise-user', JSON.stringify(foundUser));
           router.push('/dashboard');
@@ -98,7 +99,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     return false;
   };
 
-  const signup = (data: Omit<SignupData, 'role'>): { success: boolean; error?: string } => {
+  const signup = (data: SignupData): { success: boolean; error?: string } => {
     const existingUser = users.find(u => u.email.toLowerCase() === data.email.toLowerCase());
     if (existingUser) {
       return { success: false, error: 'An account with this email already exists.' };
