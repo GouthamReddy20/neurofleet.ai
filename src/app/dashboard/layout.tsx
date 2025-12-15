@@ -89,7 +89,7 @@ export default function DashboardLayout({
           </SidebarMenu>
         </SidebarContent>
       </Sidebar>
-      <SidebarInset>
+      <div className="flex flex-col flex-1">
         <header className="flex h-14 items-center gap-4 border-b bg-card px-6">
             <SidebarTrigger />
             <div className="flex-1">
@@ -99,10 +99,10 @@ export default function DashboardLayout({
                 <UserNav />
             </div>
         </header>
-        <main className="flex-1 overflow-y-auto p-4 md:p-6 lg:p-8">
+        <main className="flex-1 overflow-y-auto">
           {children}
         </main>
-      </SidebarInset>
+      </div>
     </SidebarProvider>
   )
 }
