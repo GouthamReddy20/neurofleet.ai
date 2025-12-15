@@ -1,18 +1,20 @@
 'use client';
 
+import { useRef } from 'react';
 import { useAuth } from '@/lib/auth';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
-import { getInitials, cn } from '@/lib/utils';
+import { getInitials } from '@/lib/utils';
 import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { z } from 'zod';
 import { useToast } from '@/hooks/use-toast';
 import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage } from '@/components/ui/form';
 import { addAlert } from '@/lib/alert-manager';
+import { Camera } from 'lucide-react';
 
 const profileSchema = z.object({
     name: z.string().min(2, 'Name must be at least 2 characters.'),
@@ -30,20 +32,10 @@ const passwordSchema = z.object({
 type ProfileFormValues = z.infer<typeof profileSchema>;
 type PasswordFormValues = z.infer<typeof passwordSchema>;
 
-const availableAvatars = [
-    'https://picsum.photos/seed/1/200',
-    'https://picsum.photos/seed/2/200',
-    'https://picsum.photos/seed/3/200',
-    'https://picsum.photos/seed/4/200',
-    'https://picsum.photos/seed/5/200',
-    'https://picsum.photos/seed/6/200',
-    'https://picsum.photos/seed/7/200',
-    'https://picsum.photos/seed/8/200',
-];
-
 export default function ProfilePage() {
     const { user, updateUser } = useAuth();
     const { toast } = useToast();
+    const fileInputRef = useRef<HTMLInputElement>(null);
 
     const profileForm = useForm<ProfileFormValues>({
         resolver: zodResolver(profileSchema),
@@ -85,18 +77,31 @@ export default function ProfilePage() {
             description: "Your password has been successfully updated.",
         });
     };
-
-    const handleAvatarChange = (newAvatarUrl: string) => {
-        updateUser({ avatarUrl: newAvatarUrl });
-        addAlert({
-            type: 'profile_updated',
-            message: 'Your profile picture has been updated.',
-        });
-        toast({
-            title: "Avatar Updated",
-            description: "Your profile picture has been successfully changed.",
-        });
+    
+    const handleAvatarClick = () => {
+        fileInputRef.current?.click();
     };
+
+    const handleFileChange = (event: React.ChangeEvent<HTMLInputElement>) => {
+        const file = event.target.files?.[0];
+        if (file) {
+            const reader = new FileReader();
+            reader.onloadend = () => {
+                const newAvatarUrl = reader.result as string;
+                updateUser({ avatarUrl: newAvatarUrl });
+                 addAlert({
+                    type: 'profile_updated',
+                    message: 'Your profile picture has been updated.',
+                });
+                toast({
+                    title: "Avatar Updated",
+                    description: "Your profile picture has been successfully changed.",
+                });
+            };
+            reader.readAsDataURL(file);
+        }
+    };
+
 
     if (!user) {
         return (
@@ -115,37 +120,32 @@ export default function ProfilePage() {
 
             <Card>
                 <CardHeader>
-                    <div className="flex items-center gap-4">
-                        <Avatar className="h-16 w-16">
-                            <AvatarImage src={user.avatarUrl} alt={user.name} />
-                            <AvatarFallback>{getInitials(user.name)}</AvatarFallback>
-                        </Avatar>
+                    <div className="flex items-center gap-6">
+                        <div 
+                            className="relative group cursor-pointer"
+                            onClick={handleAvatarClick}
+                        >
+                            <Avatar className="h-20 w-20">
+                                <AvatarImage src={user.avatarUrl} alt={user.name} />
+                                <AvatarFallback>{getInitials(user.name)}</AvatarFallback>
+                            </Avatar>
+                            <div className="absolute inset-0 bg-black/50 flex items-center justify-center rounded-full opacity-0 group-hover:opacity-100 transition-opacity">
+                                <Camera className="h-8 w-8 text-white" />
+                            </div>
+                        </div>
+                         <input 
+                            type="file" 
+                            ref={fileInputRef} 
+                            onChange={handleFileChange}
+                            className="hidden"
+                            accept="image/png, image/jpeg, image/gif"
+                        />
                         <div>
                             <CardTitle className="text-2xl">{user.name}</CardTitle>
                             <CardDescription>{user.email}</CardDescription>
                         </div>
                     </div>
                 </CardHeader>
-            </Card>
-
-            <Card>
-                <CardHeader>
-                    <CardTitle>Change Avatar</CardTitle>
-                    <CardDescription>Select a new profile picture from the options below.</CardDescription>
-                </CardHeader>
-                <CardContent className="flex flex-wrap gap-4">
-                    {availableAvatars.map((url) => (
-                        <button key={url} onClick={() => handleAvatarChange(url)} className="rounded-full focus:outline-none focus:ring-2 focus:ring-primary focus:ring-offset-2">
-                            <Avatar className={cn(
-                                "h-16 w-16 border-2 transition-all",
-                                user.avatarUrl === url ? "border-primary" : "border-transparent hover:border-primary/50"
-                            )}>
-                                <AvatarImage src={url} />
-                                <AvatarFallback>AV</AvatarFallback>
-                            </Avatar>
-                        </button>
-                    ))}
-                </CardContent>
             </Card>
 
             <div className="grid grid-cols-1 lg:grid-cols-2 gap-8">
