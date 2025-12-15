@@ -12,7 +12,7 @@ import {
   SidebarGroup
 } from '@/components/ui/sidebar';
 import { Logo } from '@/components/logo';
-import { Home, Users, Map, Route, BarChart, Sparkles } from 'lucide-react';
+import { Home, Users, Map, Route, BarChart, Sparkles, User } from 'lucide-react';
 import { usePathname } from 'next/navigation';
 import { UserNav } from '@/components/user-nav';
 
@@ -24,6 +24,7 @@ const menuItems = [
     { href: '/admin/users', label: 'Users', icon: Users },
     { href: '/admin/optimization', label: 'AI Optimization', icon: Sparkles },
     { href: '/admin/reports', label: 'Reports', icon: BarChart },
+    { href: '/admin/profile', label: 'Profile', icon: User },
 ];
 
 
