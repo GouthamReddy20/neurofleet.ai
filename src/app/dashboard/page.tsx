@@ -8,21 +8,24 @@ import { routes, buses } from "@/lib/data";
 import { Button } from "@/components/ui/button";
 import Link from "next/link";
 import { useAuth } from '@/lib/auth';
+import type { Route } from '@/lib/types';
 
 export default function DashboardPage() {
     const { user } = useAuth();
     const [activeTickets, setActiveTickets] = useState(0);
+    const [favoriteRoutes, setFavoriteRoutes] = useState<Route[]>([]);
 
     useEffect(() => {
         if (!user) return;
         
-        const storageKey = `fleetwise-tickets-${user.id}`;
-        const storedTickets = localStorage.getItem(storageKey);
-        let count = 0;
+        // Calculate Active Tickets
+        const ticketsStorageKey = `fleetwise-tickets-${user.id}`;
+        const storedTickets = localStorage.getItem(ticketsStorageKey);
+        let ticketCount = 0;
         if (storedTickets) {
             try {
                 const parsedTickets = JSON.parse(storedTickets);
-                count = parsedTickets.filter((t: any) => t.status === 'Confirmed').length;
+                ticketCount = parsedTickets.filter((t: any) => t.status === 'Confirmed').length;
             } catch (e) {
                 console.error("Failed to parse tickets from localStorage", e);
             }
@@ -30,15 +33,31 @@ export default function DashboardPage() {
         // Add initial tickets for demo user '2'
         if (user.id === '2') {
              const initialConfirmed = [].filter((t: any) => t.status === 'Confirmed').length;
-             count += initialConfirmed;
+             ticketCount += initialConfirmed;
         }
-        setActiveTickets(count);
+        setActiveTickets(ticketCount);
+
+        // Calculate Favorite Routes
+        const favoritesStorageKey = `fleetwise-favorites-${user.id}`;
+        try {
+            const storedFavorites = localStorage.getItem(favoritesStorageKey);
+            if (storedFavorites) {
+                const favoriteIds = JSON.parse(storedFavorites);
+                setFavoriteRoutes(routes.filter(r => favoriteIds.includes(r.id)));
+            } else {
+                setFavoriteRoutes([]);
+            }
+        } catch(e) {
+            console.error("Failed to parse favorites from localStorage", e);
+            setFavoriteRoutes([]);
+        }
+
     }, [user]);
 
     const stats = [
         { title: "Active Tickets", value: activeTickets.toString(), icon: Ticket },
-        { title: "Favorite Routes", value: "2", icon: Star },
-        { title: "Buses Nearby", value: "3", icon: Bus },
+        { title: "Favorite Routes", value: favoriteRoutes.length.toString(), icon: Star },
+        { title: "Buses Nearby", value: "3", icon: Bus }, // This can be made dynamic later
     ]
 
     return (
@@ -65,20 +84,20 @@ export default function DashboardPage() {
                             <CardTitle className="flex items-center gap-2">My Favorite Routes</CardTitle>
                         </CardHeader>
                         <CardContent>
-                        <ul className="space-y-2">
-                            <li className="flex justify-between items-center">
-                                <span>{routes[0].name}</span>
-                                <Button variant="outline" size="sm" asChild>
-                                    <Link href="/dashboard/routes">View</Link>
-                                </Button>
-                            </li>
-                                <li className="flex justify-between items-center">
-                                <span>{routes[1].name}</span>
-                                <Button variant="outline" size="sm" asChild>
-                                     <Link href="/dashboard/routes">View</Link>
-                                </Button>
-                            </li>
-                        </ul>
+                        {favoriteRoutes.length > 0 ? (
+                            <ul className="space-y-2">
+                                {favoriteRoutes.slice(0, 2).map(route => (
+                                     <li key={route.id} className="flex justify-between items-center">
+                                        <span>{route.name}</span>
+                                        <Button variant="outline" size="sm" asChild>
+                                            <Link href="/dashboard/routes">View</Link>
+                                        </Button>
+                                    </li>
+                                ))}
+                            </ul>
+                        ) : (
+                            <p className="text-sm text-muted-foreground">You have no favorite routes yet.</p>
+                        )}
                         </CardContent>
                     </Card>
                     <Card>
