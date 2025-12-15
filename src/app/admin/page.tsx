@@ -3,9 +3,9 @@
 
 import { useState, useEffect, useCallback } from "react";
 import { Card, CardHeader, CardTitle, CardContent, CardDescription } from "@/components/ui/card"
-import { Bus, Route, Users, AlertCircle, MapPin } from "lucide-react"
+import { Bus, Route as RouteIcon, Users, MapPin } from "lucide-react"
 import { buses, users } from "@/lib/data"
-import type { Route as RouteType, Stop } from "@/lib/types";
+import type { Route as RouteType } from "@/lib/types";
 import { Bar, BarChart, ResponsiveContainer, XAxis, YAxis, Tooltip } from "recharts"
 
 const ROUTES_STORAGE_KEY = 'fleetwise-routes';
@@ -57,9 +57,8 @@ export default function AdminDashboardPage() {
     
     const stats = [
         { title: "Total Buses", value: totalBuses.toString(), icon: Bus },
-        { title: "Active Routes", value: totalRoutes.toString(), icon: Route },
+        { title: "Active Routes", value: totalRoutes.toString(), icon: RouteIcon },
         { title: "Total Users", value: totalUsers.toString(), icon: Users },
-        { title: "Active Alerts", value: "0", icon: AlertCircle },
     ]
 
     const busesPerRoute = routes.map(route => ({
@@ -110,7 +109,7 @@ export default function AdminDashboardPage() {
                             {recentActivities.length > 0 ? recentActivities.map((activity, index) => (
                                 <div key={index} className="flex items-start gap-3">
                                     <div className="p-2 bg-secondary rounded-full">
-                                        {activity.type.includes('Route') ? <Route className="h-4 w-4 text-muted-foreground" /> : <MapPin className="h-4 w-4 text-muted-foreground" />}
+                                        {activity.type.includes('Route') ? <RouteIcon className="h-4 w-4 text-muted-foreground" /> : <MapPin className="h-4 w-4 text-muted-foreground" />}
                                     </div>
                                     <div>
                                         <p className="text-sm font-medium">{activity.type}</p>
