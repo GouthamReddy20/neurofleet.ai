@@ -5,7 +5,7 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/com
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { Button } from "@/components/ui/button";
 import { Star, PlusCircle, MinusCircle, Eye } from "lucide-react";
-import { routes, stops } from "@/lib/data";
+import { routes, stops, buses } from "@/lib/data";
 import type { Route } from '@/lib/types';
 import { RouteDetailsDialog } from '@/components/dashboard/route-details-dialog';
 
@@ -120,6 +120,7 @@ export default function PassengerRoutesPage() {
                 <RouteDetailsDialog
                     route={selectedRoute}
                     stops={stops}
+                    buses={buses}
                     isOpen={!!selectedRoute}
                     setIsOpen={() => setSelectedRoute(null)}
                 />
