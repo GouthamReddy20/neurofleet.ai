@@ -6,7 +6,7 @@ import { ReactNode } from 'react';
 export function MapProvider({ children }: { children: ReactNode }) {
   const apiKey = process.env.NEXT_PUBLIC_GOOGLE_MAPS_API_KEY;
 
-  if (!apiKey) {
+  if (!apiKey || apiKey === 'YOUR_API_KEY_HERE' || apiKey.startsWith('AIzaSy')) {
     return (
       <div className="flex h-screen w-full items-center justify-center bg-background text-foreground">
         <div className="w-1/2 rounded-md border p-8 text-center">
