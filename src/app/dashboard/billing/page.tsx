@@ -5,8 +5,9 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/com
 import { Button } from "@/components/ui/button";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { Badge } from "@/components/ui/badge";
-import { CreditCard, PlusCircle } from "lucide-react";
+import { CreditCard, PlusCircle, Star } from "lucide-react";
 import { AddPaymentMethodDialog } from '@/components/dashboard/add-payment-method-dialog';
+import { useToast } from '@/hooks/use-toast';
 
 interface BookedTicket {
     id: string;
@@ -16,6 +17,7 @@ interface BookedTicket {
     date: string;
     amount: number;
     status: 'Confirmed' | 'Used' | 'Cancelled';
+    paymentMethod: string;
 }
 
 export interface PaymentMethod {
@@ -38,7 +40,8 @@ const initialBookedTickets: BookedTicket[] = [
         seats: ['S12'],
         date: '2024-07-27',
         amount: 150,
-        status: 'Used'
+        status: 'Used',
+        paymentMethod: 'Visa ending in 4567'
     },
      {
         id: 'tkt-3',
@@ -47,7 +50,8 @@ const initialBookedTickets: BookedTicket[] = [
         seats: ['S21', 'S22', 'S23'],
         date: '2024-07-26',
         amount: 450,
-        status: 'Used'
+        status: 'Used',
+        paymentMethod: 'UPI'
     }
 ]
 
@@ -55,6 +59,7 @@ export default function BillingPage() {
     const [billingHistory, setBillingHistory] = useState<BookedTicket[]>([]);
     const [paymentMethods, setPaymentMethods] = useState<PaymentMethod[]>(initialPaymentMethods);
     const [isAddMethodOpen, setIsAddMethodOpen] = useState(false);
+    const { toast } = useToast();
 
     useEffect(() => {
         const storedTickets = localStorage.getItem('fleetwise-tickets');
@@ -77,9 +82,22 @@ export default function BillingPage() {
             cardType: 'Visa', // Mocking card type
             last4: newMethod.last4,
             expiry: newMethod.expiry,
-            isPrimary: false,
+            isPrimary: paymentMethods.length === 0, // Make primary if it's the first card
         };
         setPaymentMethods(prev => [...prev, newPaymentMethod]);
+    };
+
+    const handleSetPrimary = (methodId: string) => {
+        setPaymentMethods(prev =>
+            prev.map(method => ({
+                ...method,
+                isPrimary: method.id === methodId
+            }))
+        );
+        toast({
+            title: "Primary Method Updated",
+            description: "Your primary payment method has been changed.",
+        });
     };
 
     return (
@@ -107,11 +125,19 @@ export default function BillingPage() {
                                 <div className="flex items-center gap-4">
                                     <CreditCard className="h-8 w-8 text-muted-foreground" />
                                     <div>
-                                        <p className="font-semibold">{method.cardType} ending in {method.last4}</p>
+                                        <p className="font-semibold flex items-center gap-2">
+                                            {method.cardType} ending in {method.last4}
+                                            {method.isPrimary && <Badge variant="outline" className="border-green-500 text-green-600">Primary</Badge>}
+                                        </p>
                                         <p className="text-sm text-muted-foreground">Expires {method.expiry}</p>
                                     </div>
                                 </div>
-                                {method.isPrimary && <Badge variant="outline">Primary</Badge>}
+                                {!method.isPrimary && (
+                                    <Button variant="outline" size="sm" onClick={() => handleSetPrimary(method.id)}>
+                                        <Star className="mr-2 h-4 w-4" />
+                                        Set as Primary
+                                    </Button>
+                                )}
                             </div>
                         )) : (
                              <p className="text-sm text-muted-foreground text-center py-4">No payment methods saved.</p>
@@ -130,6 +156,7 @@ export default function BillingPage() {
                                 <TableRow>
                                     <TableHead>Date</TableHead>
                                     <TableHead>Description</TableHead>
+                                    <TableHead>Payment Method</TableHead>
                                     <TableHead>Status</TableHead>
                                     <TableHead className="text-right">Amount</TableHead>
                                 </TableRow>
@@ -142,6 +169,7 @@ export default function BillingPage() {
                                             <TableCell className="font-medium">
                                                 Ticket for {item.routeName} ({item.seats.length} seat(s))
                                             </TableCell>
+                                            <TableCell className="text-muted-foreground">{item.paymentMethod}</TableCell>
                                             <TableCell>
                                                 <Badge variant={
                                                     item.status === 'Confirmed' ? 'default' :
@@ -155,7 +183,7 @@ export default function BillingPage() {
                                     ))
                                 ) : (
                                     <TableRow>
-                                        <TableCell colSpan={4} className="h-24 text-center">
+                                        <TableCell colSpan={5} className="h-24 text-center">
                                             No billing history found.
                                         </TableCell>
                                     </TableRow>

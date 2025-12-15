@@ -17,6 +17,7 @@ interface BookedTicket {
     date: string;
     amount: number;
     status: 'Confirmed' | 'Used' | 'Cancelled';
+    paymentMethod: string;
 }
 
 const initialBookedTickets: BookedTicket[] = [
@@ -27,7 +28,8 @@ const initialBookedTickets: BookedTicket[] = [
         seats: ['S12'],
         date: '2024-07-27',
         amount: 150,
-        status: 'Used'
+        status: 'Used',
+        paymentMethod: 'Visa ending in 4567'
     },
      {
         id: 'tkt-3',
@@ -36,7 +38,8 @@ const initialBookedTickets: BookedTicket[] = [
         seats: ['S21', 'S22', 'S23'],
         date: '2024-07-26',
         amount: 450,
-        status: 'Used'
+        status: 'Used',
+        paymentMethod: 'UPI'
     }
 ]
 

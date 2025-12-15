@@ -62,6 +62,7 @@ export default function PaymentPage() {
   const [details, setDetails] = useState<BookingDetails | null>(null);
   const [loading, setLoading] = useState(false);
   const [paymentSuccess, setPaymentSuccess] = useState(false);
+  const [paymentMethod, setPaymentMethod] = useState('');
   const router = useRouter();
   const { toast } = useToast();
 
@@ -83,16 +84,17 @@ export default function PaymentPage() {
       cvv: '',
     },
   });
-
+  
   const getRouteName = (routeId: string) => {
     return routes.find(r => r.id === routeId)?.name || 'Unknown Route';
   };
 
-  const handlePayment = () => {
+  const processPayment = (method: string) => {
     if (!details) return;
 
     setLoading(true);
-    console.log('Mock Payment submitted');
+    setPaymentMethod(method);
+    console.log(`Mock Payment submitted via ${method}`);
 
     // Simulate API call for payment processing
     setTimeout(() => {
@@ -105,9 +107,10 @@ export default function PaymentPage() {
         routeName: routeName,
         busName: details.busName,
         seats: details.seats,
-        date: new Date().toISOString().split('T')[0], // a T-less ISO string for the date
+        date: new Date().toISOString().split('T')[0],
         amount: details.totalCost,
-        status: 'Confirmed' as const
+        status: 'Confirmed' as const,
+        paymentMethod: method,
       };
 
       try {
@@ -130,7 +133,15 @@ export default function PaymentPage() {
         description: `Your booking for ${details?.seats.length} seat(s) on ${details?.busName} is confirmed.`,
       });
     }, 2000);
+  }
+
+  const onCardSubmit = (data: PaymentFormValues) => {
+    processPayment(`Visa ending in ${data.cardNumber.slice(-4)}`);
   };
+
+  const onUpiSubmit = () => {
+    processPayment('UPI');
+  }
 
   if (paymentSuccess) {
     return (
@@ -141,7 +152,7 @@ export default function PaymentPage() {
                     <CheckCircle className="h-16 w-16 text-green-500 mb-4" />
                 </div>
               <CardTitle className="text-2xl font-headline">Booking Confirmed!</CardTitle>
-              <CardDescription>Your payment was successful and your seats are booked.</CardDescription>
+              <CardDescription>Your payment via {paymentMethod} was successful and your seats are booked.</CardDescription>
             </CardHeader>
             <CardContent>
               <Alert>
@@ -182,7 +193,7 @@ export default function PaymentPage() {
               </TabsList>
               <TabsContent value="credit-card">
                  <Form {...form}>
-                    <form onSubmit={form.handleSubmit(handlePayment)} className="space-y-4 pt-4">
+                    <form onSubmit={form.handleSubmit(onCardSubmit)} className="space-y-4 pt-4">
                       <FormField
                         control={form.control}
                         name="cardName"
@@ -256,7 +267,7 @@ export default function PaymentPage() {
                     <div className="text-center">
                         <p className="font-mono text-sm p-2 bg-secondary rounded-md">fleetwise-ai@fakebank</p>
                     </div>
-                    <Button onClick={handlePayment} className="w-full" disabled={loading}>
+                    <Button onClick={onUpiSubmit} className="w-full" disabled={loading}>
                         {loading && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}
                         {loading ? 'Processing...' : `Pay ₹${details?.totalCost.toFixed(2)}`}
                     </Button>
