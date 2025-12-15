@@ -12,6 +12,7 @@ import { zodResolver } from '@hookform/resolvers/zod';
 import { z } from 'zod';
 import { useToast } from '@/hooks/use-toast';
 import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage } from '@/components/ui/form';
+import { addAlert } from '@/lib/alert-manager';
 
 const profileSchema = z.object({
     name: z.string().min(2, 'Name must be at least 2 characters.'),
@@ -51,6 +52,10 @@ export default function ProfilePage() {
 
     const onProfileSubmit = (data: ProfileFormValues) => {
         updateUser({ name: data.name });
+        addAlert({
+            type: 'profile_updated',
+            message: 'Your profile name has been updated.',
+        });
         toast({
             title: "Profile Updated",
             description: "Your name has been successfully updated.",
@@ -60,6 +65,10 @@ export default function ProfilePage() {
     const onPasswordSubmit = (data: PasswordFormValues) => {
         console.log("Password change submitted", data); // This is a mock action
         passwordForm.reset();
+        addAlert({
+            type: 'password_changed',
+            message: 'Your password has been changed.',
+        });
         toast({
             title: "Password Changed",
             description: "Your password has been successfully updated.",

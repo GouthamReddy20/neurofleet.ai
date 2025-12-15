@@ -2,14 +2,14 @@
 
 import { useState, useEffect } from 'react';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
-import { Ticket, XCircle, Route, AlertCircle } from "lucide-react";
+import { Ticket, XCircle, Route, AlertCircle, User, KeyRound } from "lucide-react";
 import { Badge } from '@/components/ui/badge';
 import { cn } from '@/lib/utils';
 import { addAlert } from '@/lib/alert-manager';
 
 export interface Alert {
     id: string;
-    type: 'ticket_booked' | 'ticket_cancelled' | 'new_route' | 'new_bus';
+    type: 'ticket_booked' | 'ticket_cancelled' | 'new_route' | 'new_bus' | 'profile_updated' | 'password_changed';
     message: string;
     timestamp: string;
     isRead: boolean;
@@ -20,6 +20,8 @@ const alertIcons = {
     ticket_cancelled: XCircle,
     new_route: Route,
     new_bus: AlertCircle,
+    profile_updated: User,
+    password_changed: KeyRound,
 };
 
 const alertColors = {
@@ -27,6 +29,8 @@ const alertColors = {
     ticket_cancelled: 'text-red-500',
     new_route: 'text-blue-500',
     new_bus: 'text-orange-500',
+    profile_updated: 'text-indigo-500',
+    password_changed: 'text-purple-500',
 }
 
 

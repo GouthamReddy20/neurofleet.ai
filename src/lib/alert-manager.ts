@@ -1,5 +1,6 @@
 
-type AlertType = 'ticket_booked' | 'ticket_cancelled' | 'new_route' | 'new_bus';
+
+type AlertType = 'ticket_booked' | 'ticket_cancelled' | 'new_route' | 'new_bus' | 'profile_updated' | 'password_changed';
 
 interface AlertPayload {
     type: AlertType;
