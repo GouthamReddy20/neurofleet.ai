@@ -6,7 +6,6 @@ import { Menu } from 'lucide-react';
 
 const navLinks = [
   { href: '#features', label: 'Features' },
-  { href: '/dashboard', label: 'Dashboard' },
 ];
 
 export function SiteHeader() {

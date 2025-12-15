@@ -72,13 +72,8 @@ export default function Home() {
                 </p>
                 <div className="flex flex-col gap-4 sm:flex-row">
                   <Button asChild size="lg" className="font-semibold">
-                    <Link href="/dashboard">
-                      Go to Dashboard <ArrowRight className="ml-2 h-5 w-5" />
-                    </Link>
-                  </Button>
-                  <Button asChild size="lg" variant="outline" className="font-semibold">
                     <Link href="/login">
-                      Admin & Driver Login
+                      Get Started <ArrowRight className="ml-2 h-5 w-5" />
                     </Link>
                   </Button>
                 </div>
