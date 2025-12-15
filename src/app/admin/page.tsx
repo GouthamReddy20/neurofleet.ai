@@ -1,40 +1,46 @@
 
 'use client'
 
-import { useState, useEffect } from "react";
+import { useState, useEffect, useCallback } from "react";
 import { Card, CardHeader, CardTitle, CardContent, CardDescription } from "@/components/ui/card"
 import { Bus, Route, Users, AlertCircle, MapPin } from "lucide-react"
-import { buses, users, stops } from "@/lib/data"
-import type { Route as RouteType } from "@/lib/types";
+import { buses, users } from "@/lib/data"
+import type { Route as RouteType, Stop } from "@/lib/types";
 import { Bar, BarChart, ResponsiveContainer, XAxis, YAxis, Tooltip } from "recharts"
 
 const ROUTES_STORAGE_KEY = 'fleetwise-routes';
+const ACTIVITY_LOG_KEY = 'fleetwise-activity-log';
+
+interface Activity {
+    type: string;
+    message: string;
+    timestamp: string;
+}
 
 export default function AdminDashboardPage() {
     const [routes, setRoutes] = useState<RouteType[]>([]);
+    const [recentActivities, setRecentActivities] = useState<Activity[]>([]);
     
-    useEffect(() => {
-        const loadRoutes = () => {
-            try {
-                const storedRoutes = localStorage.getItem(ROUTES_STORAGE_KEY);
-                if (storedRoutes) {
-                    setRoutes(JSON.parse(storedRoutes));
-                } else {
-                    // If nothing in storage, you might want to initialize it
-                    // For now, we'll just use an empty array or initial data
-                    setRoutes([]);
-                }
-            } catch (e) {
-                console.error("Failed to load routes from localStorage", e);
-                setRoutes([]);
-            }
-        };
+    const loadData = useCallback(() => {
+        try {
+            const storedRoutes = localStorage.getItem(ROUTES_STORAGE_KEY);
+            setRoutes(storedRoutes ? JSON.parse(storedRoutes) : []);
 
-        loadRoutes();
+            const storedActivities = localStorage.getItem(ACTIVITY_LOG_KEY);
+            setRecentActivities(storedActivities ? JSON.parse(storedActivities) : []);
+        } catch (e) {
+            console.error("Failed to load data from localStorage", e);
+            setRoutes([]);
+            setRecentActivities([]);
+        }
+    }, []);
+
+    useEffect(() => {
+        loadData();
 
         const handleStorageChange = (event: StorageEvent) => {
-            if (event.key === ROUTES_STORAGE_KEY) {
-                loadRoutes();
+            if (event.key === ROUTES_STORAGE_KEY || event.key === ACTIVITY_LOG_KEY) {
+                loadData();
             }
         };
 
@@ -43,11 +49,11 @@ export default function AdminDashboardPage() {
         return () => {
             window.removeEventListener('storage', handleStorageChange);
         };
-    }, []);
+    }, [loadData]);
     
     const totalBuses = buses.length;
     const totalRoutes = routes.length;
-    const totalUsers = users.filter(u => u.role !== 'admin').length; // Don't count admin as a user
+    const totalUsers = users.filter(u => u.role !== 'admin').length;
     
     const stats = [
         { title: "Total Buses", value: totalBuses.toString(), icon: Bus },
@@ -60,13 +66,6 @@ export default function AdminDashboardPage() {
         name: route.name,
         buses: buses.filter(bus => bus.routeId === route.id).length
     }));
-    
-    const recentActivities = [
-        { type: 'Route Added', message: 'Scenic Route was created.' },
-        { type: 'Stop Added', message: 'City Library was added.' },
-        { type: 'Bus Assigned', message: 'Express 101 assigned to Downtown Express.' },
-        { type: 'Route Modified', message: 'Downtown Express stops updated.' },
-    ]
 
     return (
         <div className="space-y-6">
@@ -108,17 +107,20 @@ export default function AdminDashboardPage() {
                     </CardHeader>
                     <CardContent>
                         <div className="space-y-4">
-                            {recentActivities.map((activity, index) => (
-                                <div key={index} className="flex items-center gap-3">
+                            {recentActivities.length > 0 ? recentActivities.map((activity, index) => (
+                                <div key={index} className="flex items-start gap-3">
                                     <div className="p-2 bg-secondary rounded-full">
                                         {activity.type.includes('Route') ? <Route className="h-4 w-4 text-muted-foreground" /> : <MapPin className="h-4 w-4 text-muted-foreground" />}
                                     </div>
                                     <div>
                                         <p className="text-sm font-medium">{activity.type}</p>
                                         <p className="text-sm text-muted-foreground">{activity.message}</p>
+                                        <p className="text-xs text-muted-foreground/80">{new Date(activity.timestamp).toLocaleString()}</p>
                                     </div>
                                 </div>
-                            ))}
+                            )) : (
+                                <p className="text-sm text-muted-foreground text-center py-4">No recent activity.</p>
+                            )}
                         </div>
                     </CardContent>
                 </Card>
