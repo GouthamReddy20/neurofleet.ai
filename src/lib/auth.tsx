@@ -79,23 +79,22 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   const login = (email: string, password?: string, role?: 'passenger' | 'admin', adminSecretKey?: string): boolean => {
     const foundUser = users.find(u => u.email.toLowerCase() === email.toLowerCase() && u.role === role);
     
-    if (foundUser && foundUser.password === password) {
+    if (foundUser) {
       if (role === 'admin') {
-        // This is a mock check. In a real app, this would be an environment variable on the server.
-        // The value "123456" is a placeholder.
-        if (adminSecretKey !== '123456') {
-          return false;
+        // For admin, only check secret key. The value "123456" is a placeholder.
+        if (adminSecretKey === '123456') {
+          setUser(foundUser);
+          localStorage.setItem('fleetwise-user', JSON.stringify(foundUser));
+          router.push('/admin');
+          return true;
         }
+      } else if (foundUser.password === password) {
+          // For passenger, check password.
+          setUser(foundUser);
+          localStorage.setItem('fleetwise-user', JSON.stringify(foundUser));
+          router.push('/dashboard');
+          return true;
       }
-
-      setUser(foundUser);
-      localStorage.setItem('fleetwise-user', JSON.stringify(foundUser));
-      if (foundUser.role === 'admin') {
-        router.push('/admin');
-      } else {
-        router.push('/dashboard');
-      }
-      return true;
     }
     return false;
   };

@@ -17,9 +17,17 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@
 
 const loginSchema = z.object({
   email: z.string().email({ message: 'Please enter a valid email.' }),
-  password: z.string().min(1, 'Password is required.'),
+  password: z.string().optional(),
   role: z.enum(['passenger', 'admin']),
   adminSecretKey: z.string().optional(),
+}).refine(data => {
+    if (data.role === 'admin') {
+        return !!data.adminSecretKey && data.adminSecretKey.length > 0;
+    }
+    return !!data.password && data.password.length > 0;
+}, {
+    message: 'Password is required.',
+    path: ['password'],
 }).refine(data => {
     if (data.role === 'admin') {
         return !!data.adminSecretKey && data.adminSecretKey.length > 0;
@@ -116,19 +124,22 @@ export default function LoginPage() {
                 )}
               />
 
-              <FormField
-                control={form.control}
-                name="password"
-                render={({ field }) => (
-                  <FormItem>
-                    <FormLabel>Password</FormLabel>
-                    <FormControl>
-                      <Input type="password" placeholder="Enter password" {...field} />
-                    </FormControl>
-                    <FormMessage />
-                  </FormItem>
-                )}
-              />
+              {role === 'passenger' && (
+                <FormField
+                  control={form.control}
+                  name="password"
+                  render={({ field }) => (
+                    <FormItem>
+                      <FormLabel>Password</FormLabel>
+                      <FormControl>
+                        <Input type="password" placeholder="Enter password" {...field} />
+                      </FormControl>
+                      <FormMessage />
+                    </FormItem>
+                  )}
+                />
+              )}
+
 
               {role === 'admin' && (
                 <FormField
