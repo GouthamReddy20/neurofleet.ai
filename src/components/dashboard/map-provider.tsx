@@ -23,7 +23,7 @@ export function MapProvider({ children }: { children: ReactNode }) {
   }
 
   return (
-    <APIProvider apiKey={apiKey}>
+    <APIProvider apiKey={apiKey} solutionChannel="GMP_FLEETWISE_AI_V1">
       {children}
     </APIProvider>
   );
