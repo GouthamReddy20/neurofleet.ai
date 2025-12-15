@@ -1,19 +1,50 @@
+
 'use client';
 
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useCallback } from 'react';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { Star, Bus, Wifi, Ticket } from "lucide-react";
-import { routes, buses } from "@/lib/data";
+import { buses } from "@/lib/data";
 import { Button } from "@/components/ui/button";
 import Link from "next/link";
 import { useAuth } from '@/lib/auth';
 import type { Route } from '@/lib/types';
 
+const ROUTES_STORAGE_KEY = 'fleetwise-routes';
+
 export default function DashboardPage() {
     const { user } = useAuth();
     const [activeTickets, setActiveTickets] = useState(0);
     const [favoriteRoutes, setFavoriteRoutes] = useState<Route[]>([]);
+    const [allRoutes, setAllRoutes] = useState<Route[]>([]);
+
+    const loadRoutes = useCallback(() => {
+        try {
+            const storedRoutes = localStorage.getItem(ROUTES_STORAGE_KEY);
+            if (storedRoutes) {
+                setAllRoutes(JSON.parse(storedRoutes));
+            } else {
+                setAllRoutes([]);
+            }
+        } catch (e) {
+            console.error("Failed to load routes from localStorage", e);
+            setAllRoutes([]);
+        }
+    }, []);
+
+    useEffect(() => {
+        loadRoutes();
+
+        const handleStorageChange = (event: StorageEvent) => {
+            if (event.key === ROUTES_STORAGE_KEY) {
+                loadRoutes();
+            }
+        };
+
+        window.addEventListener('storage', handleStorageChange);
+        return () => window.removeEventListener('storage', handleStorageChange);
+    }, [loadRoutes]);
 
     useEffect(() => {
         if (!user) return;
@@ -43,7 +74,7 @@ export default function DashboardPage() {
             const storedFavorites = localStorage.getItem(favoritesStorageKey);
             if (storedFavorites) {
                 const favoriteIds = JSON.parse(storedFavorites);
-                setFavoriteRoutes(routes.filter(r => favoriteIds.includes(r.id)));
+                setFavoriteRoutes(allRoutes.filter(r => favoriteIds.includes(r.id)));
             } else {
                 setFavoriteRoutes([]);
             }
@@ -52,7 +83,7 @@ export default function DashboardPage() {
             setFavoriteRoutes([]);
         }
 
-    }, [user]);
+    }, [user, allRoutes]);
 
     const stats = [
         { title: "Active Tickets", value: activeTickets.toString(), icon: Ticket },

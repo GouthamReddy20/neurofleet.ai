@@ -1,12 +1,50 @@
 
 'use client'
 
+import { useState, useEffect } from "react";
 import { Card, CardHeader, CardTitle, CardContent, CardDescription } from "@/components/ui/card"
 import { Bus, Route, Users, AlertCircle, MapPin } from "lucide-react"
-import { buses, routes, users, stops } from "@/lib/data"
+import { buses, users, stops } from "@/lib/data"
+import type { Route as RouteType } from "@/lib/types";
 import { Bar, BarChart, ResponsiveContainer, XAxis, YAxis, Tooltip } from "recharts"
 
+const ROUTES_STORAGE_KEY = 'fleetwise-routes';
+
 export default function AdminDashboardPage() {
+    const [routes, setRoutes] = useState<RouteType[]>([]);
+    
+    useEffect(() => {
+        const loadRoutes = () => {
+            try {
+                const storedRoutes = localStorage.getItem(ROUTES_STORAGE_KEY);
+                if (storedRoutes) {
+                    setRoutes(JSON.parse(storedRoutes));
+                } else {
+                    // If nothing in storage, you might want to initialize it
+                    // For now, we'll just use an empty array or initial data
+                    setRoutes([]);
+                }
+            } catch (e) {
+                console.error("Failed to load routes from localStorage", e);
+                setRoutes([]);
+            }
+        };
+
+        loadRoutes();
+
+        const handleStorageChange = (event: StorageEvent) => {
+            if (event.key === ROUTES_STORAGE_KEY) {
+                loadRoutes();
+            }
+        };
+
+        window.addEventListener('storage', handleStorageChange);
+
+        return () => {
+            window.removeEventListener('storage', handleStorageChange);
+        };
+    }, []);
+    
     const totalBuses = buses.length;
     const totalRoutes = routes.length;
     const totalUsers = users.filter(u => u.role !== 'admin').length; // Don't count admin as a user
